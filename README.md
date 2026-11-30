@@ -76,7 +76,7 @@ py -3.14 -m venv .venv
 
 ## 构建 Windows 便携包
 
-从源码运行可使用 Python 求解器。本次便携包自检还会加载 Rust/PyO3 内核，构建机需有 Rust/Cargo 和 Windows MSVC C++ 构建工具。完成上面的虚拟环境安装后，从仓库根目录运行下面两条命令。
+从源码运行可使用 Python 求解器。构建便携包需要 Rust/Cargo 和与 Windows x64 Rust 工具链匹配的链接器。本页发行附件使用 `x86_64-pc-windows-gnu` 构建。完成上面的虚拟环境安装后，从仓库根目录运行下面两条命令。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
