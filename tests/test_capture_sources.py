@@ -163,6 +163,9 @@ def test_semantic_grid_capture_in_iframe_and_stale_or_obscured_click(chrome_page
         * 6
         + "</div>"
     )
+    # A freshly attached iframe can take several frames to paint on a hosted Windows runner.
+    # Wait for a real action target without clicking or changing the board.
+    child.get_by_role("gridcell").first.click(trial=True, timeout=10_000)
     port = discover(lambda: [page], 0, 2)
     before = port.read()
     assert before.board.covered().all()
