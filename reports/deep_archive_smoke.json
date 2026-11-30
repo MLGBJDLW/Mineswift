@@ -1,7 +1,8 @@
 {
-  "zip_sha256": "f6e996e42f195326c979089af7f4da217e3cf8549ccd776a1f1d9ed5c5221ac1",
-  "zip_bytes": 280427222,
+  "zip_sha256": "55076089d4f11a7b29346b2ecc1c51ae09e3a07bb842200bb1d38041cbe6bdfb",
+  "zip_bytes": 280539854,
   "executable_sha256": "857fd49c450edca1fe7622bbe57030ae3f6742a14e5cdb301a888e5af1b33a0c",
+  "rust_packages_with_licenses": 26,
   "extracted_self_test": {
     "version": "0.3.0",
     "policies": {

@@ -136,4 +136,4 @@ if ($process.ExitCode -ne 0) { throw "EXE 自检失败，详见 $report" }
 Get-Content -LiteralPath $report -Raw
 ```
 
-v0.3.0 交付 ZIP 为 280,427,222 字节，SHA-256 为 `f6e996e42f195326c979089af7f4da217e3cf8549ccd776a1f1d9ed5c5221ac1`。解压后 EXE 与构建目录的 EXE 哈希相同。自检返回版本 `0.3.0`，加载三种策略，执行一次蒸馏打分，核对灰度和色度通道、原生残局与 Zobrist 表，并实际创建桌面窗口。[解压运行记录](deep_archive_smoke.json) · [发行附件](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.0)
+v0.3.0 交付 ZIP 为 280,539,854 字节，SHA-256 为 `55076089d4f11a7b29346b2ecc1c51ae09e3a07bb842200bb1d38041cbe6bdfb`。压缩包包含锁文件中 26 个 Rust 依赖的许可。解压后 EXE 与构建目录的 EXE 哈希相同。自检返回版本 `0.3.0`，加载三种策略，执行一次蒸馏打分，核对灰度和色度通道、原生残局与 Zobrist 表，并实际创建桌面窗口。[解压运行记录](deep_archive_smoke.json) · [发行附件](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.0)

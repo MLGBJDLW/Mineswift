@@ -115,4 +115,4 @@ Windows 可执行程序随 GitHub Releases 的 ZIP 分发，并附 SHA-256 文�
 
 提交识别或点击问题时，请附程序版本、游戏网址或桌面版本、盘型、系统显示缩放和出错步骤。有裁图或对应日志片段时可一并附上。[提交问题](https://github.com/MLGBJDLW/Mineswift/issues)
 
-项目自有代码采用 MIT 许可证。Windows 便携包中的 Python、PyTorch、OpenCV 等依赖保留各自的许可声明，可在 `_internal/licences/` 和对应组件目录查阅。[MIT 许可证](LICENSE)
+项目自有代码采用 MIT 许可证。Windows 便携包中的 Python、PyTorch、OpenCV 等依赖保留各自的许可声明，可在 `_internal/licences/` 和对应组件目录查阅。Rust 依赖的许可按包名和版本存放在 `_internal/licences/rust/`。[MIT 许可证](LICENSE)

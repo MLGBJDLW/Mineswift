@@ -27,7 +27,7 @@ jobs:
           archived = json.loads(Path("reports/release_eval_830000.json").read_text())["boards"]
           assert len(replay) == 4 and replay == archived[:4]
   portable:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     needs: reproduce
     runs-on: windows-latest
     steps:
