@@ -13,6 +13,7 @@
   "zobrist": true,
   "conditional_review": true,
   "desktop_window": true,
-  "executable_sha256": "857fd49c450edca1fe7622bbe57030ae3f6742a14e5cdb301a888e5af1b33a0c",
-  "snapshot_sha256": "7c5ce2a5ea47585bc4a05517d4bba2ddfa7587dd52c6875e6dd7afdb9012b8f6"
+  "executable_sha256": "eb283139846aab9b2ecc46f1af3e03f7e5aee7783815699ebbf3a9daf55f3e89",
+  "native_sha256": "d950e382a523712d2b17944df8101e3b4c1f658b7b6c2d5f8f622bb7cb7a8380",
+  "snapshot_sha256": "085d68b917c98e14704f535d6881d6f51d1da4e8a8449c2105bdd0f038257c4b"
 }

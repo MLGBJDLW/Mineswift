@@ -112,16 +112,19 @@ Get-FileHash .nexa/replay/belief_counterfactual.pt -Algorithm SHA256
 
 ### 求解回归
 
-本次验收记录了 526 项 Python 测试通过。强制 Python 参考后端的求解、残局与后验专项 257 项通过，Rust 的强制哈希碰撞测试通过。发布验证还核对三份历史统计档案及 11 个历史残局。发布权重 `belief_rl.pt` 的 SHA-256 为 `505985d5d667df43bc9cd0a6de5475d9fe6108f600167ee30b1a3560a80adcca`。[发布校验](../experiments/verify_release.py)
+安装原生扩展后，本次验收记录了 526 项 Python 测试通过。强制 Python 参考后端的求解、残局与后验专项 257 项通过，Rust 的强制哈希碰撞测试通过。发布验证还核对三份历史统计档案及 11 个历史残局。发布权重 `belief_rl.pt` 的 SHA-256 为 `505985d5d667df43bc9cd0a6de5475d9fe6108f600167ee30b1a3560a80adcca`。[发布校验](../experiments/verify_release.py)
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install ./native
+$env:PYO3_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
+cargo test --locked --manifest-path native/Cargo.toml
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m experiments.verify_release
 ```
 
 ### Windows 便携包自检
 
-按首页命令构建后，压缩包及其校验文件位于 `release/deep-upgrade/`。构建器在暂存目录和最终目录分别运行 EXE 自检。下面的 PowerShell 示例会校验 ZIP，解压到一个新的临时目录，并等待**解压出来的 EXE** 写出自检 JSON。这样可以检查发行包是否含有同一版本的 `ms.native` 与残局模块。[构建命令](../README.md#构建-windows-便携包) · [构建器](../packaging/build_windows.py) · [构建时自检记录](deep_packaged_smoke.json)
+按首页命令构建后，压缩包及其校验文件位于 `release/deep-upgrade/`。构建器从同一份源码快照编译 Rust 扩展，对编译诊断路径做映射，核对打入便携包的扩展哈希，然后在暂存目录和最终目录分别运行 EXE 自检。下面的 PowerShell 示例会校验 ZIP，解压到一个新的临时目录，并等待**解压出来的 EXE** 写出自检 JSON。这样可以检查发行包是否含有同一版本的 `ms.native` 与残局模块。[构建命令](../README.md#构建-windows-便携包) · [构建器](../packaging/build_windows.py) · [构建时自检记录](deep_packaged_smoke.json)
 
 ```powershell
 $zip = 'release/deep-upgrade/Mineswift-Windows-x64.zip'
@@ -136,4 +139,4 @@ if ($process.ExitCode -ne 0) { throw "EXE 自检失败，详见 $report" }
 Get-Content -LiteralPath $report -Raw
 ```
 
-v0.3.0 交付 ZIP 为 280,539,854 字节，SHA-256 为 `55076089d4f11a7b29346b2ecc1c51ae09e3a07bb842200bb1d38041cbe6bdfb`。压缩包包含锁文件中 26 个 Rust 依赖的许可。解压后 EXE 与构建目录的 EXE 哈希相同。自检返回版本 `0.3.0`，加载三种策略，执行一次蒸馏打分，核对灰度和色度通道、原生残局与 Zobrist 表，并实际创建桌面窗口。[解压运行记录](deep_archive_smoke.json) · [发行附件](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.0)
+v0.3.0 交付 ZIP 为 280,535,584 字节，SHA-256 为 `4e97ea636e37016067fcfe2ad095068e16bd58765212ce644a0e55ff0089c70d`。压缩包包含锁文件中 26 个 Rust 依赖的许可。解压后 EXE 与构建目录的 EXE 哈希相同。自检返回版本 `0.3.0`，加载三种策略，执行一次蒸馏打分，核对灰度和色度通道、原生残局与 Zobrist 表，并实际创建桌面窗口。[解压运行记录](deep_archive_smoke.json) · [发行附件](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.0)

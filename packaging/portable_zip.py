@@ -32,6 +32,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle",type=Path,default=root/"dist"/"deep-upgrade"/"Mineswift")
     parser.add_argument("--destination",type=Path,default=root/"release"/"deep-upgrade")
+    parser.add_argument("--native-manifest",type=Path,default=root/"native"/"Cargo.toml")
     options=parser.parse_args()
     bundle=options.bundle
     for required in ("Mineswift.exe", "_internal/models/belief_rl.pt", "_internal/models/tile_vision.pt",
@@ -51,7 +52,7 @@ def main():
             installer = distribution("pyinstaller")
             notice = next(f for f in installer.files if f.name == "COPYING.txt" and ".dist-info/" in str(f))
             out.write(installer.locate_file(notice), "Mineswift/_internal/licences/pyinstaller/COPYING.txt")
-            add_native_licenses(out, root / "native/Cargo.toml")
+            add_native_licenses(out, options.native_manifest)
         with ZipFile(archive) as checked:
             damaged = checked.testzip()
             if damaged:

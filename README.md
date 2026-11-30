@@ -79,11 +79,11 @@ py -3.14 -m venv .venv
 从源码运行可使用 Python 求解器。本次便携包自检还会加载 Rust/PyO3 内核，构建机需有 Rust/Cargo 和 Windows MSVC C++ 构建工具。完成上面的虚拟环境安装后，从仓库根目录运行下面两条命令。
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3 ./native
+.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
 .\.venv\Scripts\python.exe packaging/build_windows.py --name deep-upgrade --zip
 ```
 
-构建器从同一份源码与权重快照打包，分别在暂存目录和最终目录运行 EXE 自检。可直接启动 `dist/deep-upgrade/Mineswift/Mineswift.exe`。分发文件是 `release/deep-upgrade/Mineswift-Windows-x64.zip` 和同目录的 `.zip.sha256` 校验文件。若旧包曾报 `cannot import name 'partitions' from 'ms.native'`，将本次构建的完整 ZIP 解压到新的空目录，启动其中的 EXE。包内可检查三种策略、两种视觉模型、原生搜索和桌面窗口。[校验 ZIP 与运行 EXE 自检](reports/deep_upgrade_validation.md#windows-便携包自检) · [解压后自检记录](reports/deep_archive_smoke.json)
+构建器从同一份快照编译 Rust 内核、打包 Python 源码与权重，在暂存目录和最终目录分别运行 EXE 自检。可直接启动 `dist/deep-upgrade/Mineswift/Mineswift.exe`。分发文件是 `release/deep-upgrade/Mineswift-Windows-x64.zip` 和同目录的 `.zip.sha256` 校验文件。若旧包曾报 `cannot import name 'partitions' from 'ms.native'`，将本次构建的完整 ZIP 解压到新的空目录，启动其中的 EXE。包内可检查三种策略、两种视觉模型、原生搜索和桌面窗口。[校验 ZIP 与运行 EXE 自检](reports/deep_upgrade_validation.md#windows-便携包自检) · [解压后自检记录](reports/deep_archive_smoke.json)
 
 ## 程序如何做决定
 
@@ -107,11 +107,16 @@ py -3.14 -m venv .venv
 | 终局奖励、开局基线、前瞻搜索及早期模型 | [经典策略的训练与历次评测](reports/training_history.md) |
 | 为什么即时存活率相同的格子能有不同的终局赢面 | [可穷举的猜格例子](reports/guess_patterns.md) |
 
+## 仓库与发行文件
+
+| 去向 | 文件与用途 |
+| --- | --- |
+| Git 仓库 · 程序与回归 | `ms/`、`native/`、`packaging/`、`tests/`，包含源码、锁文件、构建脚本和测试棋盘裁图。[Caldera 裁图许可](tests/fixtures/LICENSE-Caldera.txt) |
+| Git 仓库 · 实验与复现 | `experiments/`、`reports/`、`models/` 保存实验入口、逐盘报告和运行或复现使用的权重。两轮可重训的合成标签单独归档。[训练标签](data/counterfactual_training.zip) |
+| GitHub Releases · 下载 | 每个版本附 Windows x64 便携 ZIP 与对应的 SHA-256 校验文件。[v0.3.0 附件](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.0) |
+| 仅本机 | 虚拟环境、Cargo 构建目录、`.nexa/` 临时快照、原始训练轨迹、个人运行日志和 `reports/local/` 试跑结果。`dist/` 和 `release/` 保存本机构建副本。[文件排除规则](.gitignore) |
+
 ## 反馈与授权
-
-仓库中的 `ms/`、`native/`、`packaging/` 和 `tests/` 对应运行代码、原生内核、构建脚本和回归用例。`experiments/`、`reports/`、`models/` 及 `data/counterfactual_training.zip` 保存可复现的实验、评测结果、权重和两轮合成训练标签。测试所用 Caldera 棋盘裁图随附作者许可。[Caldera 许可](tests/fixtures/LICENSE-Caldera.txt)
-
-Windows 可执行程序随 GitHub Releases 的 ZIP 分发，并附 SHA-256 文件。本机虚拟环境、编译缓存、原始训练轨迹、私人读屏日志和试跑输出留在本地。[文件排除规则](.gitignore)
 
 提交识别或点击问题时，请附程序版本、游戏网址或桌面版本、盘型、系统显示缩放和出错步骤。有裁图或对应日志片段时可一并附上。[提交问题](https://github.com/MLGBJDLW/Mineswift/issues)
 
