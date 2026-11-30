@@ -1,0 +1,142 @@
+{
+  "gray_c": {
+    "counts": {
+      "visible": 2672,
+      "cells": 2880,
+      "wrong_visible": 0,
+      "partial": 24,
+      "full": 0,
+      "boards_with_proof": 24,
+      "proved_cells": 240,
+      "incorrect_proofs": 0,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "gray_u": {
+    "counts": {
+      "visible": 2880,
+      "cells": 2880,
+      "wrong_visible": 0,
+      "partial": 0,
+      "full": 24,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "gray_s": {
+    "counts": {
+      "rejected": 38,
+      "frames": 128,
+      "visible": 10557,
+      "cells": 10800,
+      "wrong_visible": 0,
+      "partial": 21,
+      "full": 69,
+      "boards_with_proof": 20,
+      "proved_cells": 162,
+      "incorrect_proofs": 0
+    },
+    "errors": {}
+  },
+  "gray_m": {
+    "counts": {
+      "rejected": 16,
+      "frames": 24,
+      "visible": 640,
+      "cells": 648,
+      "wrong_visible": 0,
+      "partial": 4,
+      "full": 4,
+      "boards_with_proof": 4,
+      "proved_cells": 36,
+      "incorrect_proofs": 0
+    },
+    "errors": {}
+  },
+  "gray_b": {
+    "counts": {
+      "visible": 879,
+      "cells": 891,
+      "wrong_visible": 0,
+      "partial": 6,
+      "full": 5,
+      "frames": 12,
+      "boards_with_proof": 6,
+      "proved_cells": 57,
+      "incorrect_proofs": 0,
+      "rejected": 1
+    },
+    "errors": {}
+  },
+  "chroma_c": {
+    "counts": {
+      "visible": 2672,
+      "cells": 2880,
+      "wrong_visible": 0,
+      "partial": 24,
+      "full": 0,
+      "boards_with_proof": 24,
+      "proved_cells": 240,
+      "incorrect_proofs": 0,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "chroma_u": {
+    "counts": {
+      "visible": 2880,
+      "cells": 2880,
+      "wrong_visible": 0,
+      "partial": 0,
+      "full": 24,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "chroma_s": {
+    "counts": {
+      "rejected": 38,
+      "frames": 128,
+      "visible": 10557,
+      "cells": 10800,
+      "wrong_visible": 0,
+      "partial": 21,
+      "full": 69,
+      "boards_with_proof": 20,
+      "proved_cells": 162,
+      "incorrect_proofs": 0
+    },
+    "errors": {}
+  },
+  "chroma_m": {
+    "counts": {
+      "rejected": 16,
+      "frames": 24,
+      "visible": 640,
+      "cells": 648,
+      "wrong_visible": 0,
+      "partial": 4,
+      "full": 4,
+      "boards_with_proof": 4,
+      "proved_cells": 36,
+      "incorrect_proofs": 0
+    },
+    "errors": {}
+  },
+  "chroma_b": {
+    "counts": {
+      "visible": 879,
+      "cells": 891,
+      "wrong_visible": 0,
+      "partial": 6,
+      "full": 5,
+      "frames": 12,
+      "boards_with_proof": 6,
+      "proved_cells": 57,
+      "incorrect_proofs": 0,
+      "rejected": 1
+    },
+    "errors": {}
+  }
+}

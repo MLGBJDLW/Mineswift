@@ -7,65 +7,19 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-import numpy as np
-import torch
 
 from experiments.belief_rl import init_worker
 from experiments.midgame_returns import frozen_actor
 from experiments.swap_guesses import SwapActor
-from ms.belief_rl import batch_inputs
 from ms.belief_search import RolloutActor
-from ms.endgame import _worlds
 from ms.engine import EXPERT
 from ms.eval import GameResult, mcnemar, play_game, summarize
 from ms.play_web import WEIGHTS
 from ms.policy import EndgamePolicy
-from ms.solver import BudgetExceeded, Move
 from ms.verified_search import VerifiedActor
-from ms.world_partitions import WorldPartitions
 
 
-class PartitionActor(VerifiedActor):
-    name = "belief_partitions"
-
-    def __init__(self, actor, seed):
-        super().__init__(actor, seed)
-        self.expanded = self.rechecked = self.review_switches = 0
-
-    @torch.no_grad()
-    def act(self, board):
-        complete = self.complete
-        incumbent = super().act(board)
-        if incumbent.kind != "guess" or self.complete > complete:
-            return incumbent
-        count = self.solver.last_stats["solutions"]
-        if not 2 < count <= 2048:
-            return incumbent
-        hidden = tuple(map(int, np.flatnonzero(board.covered())))
-        if len(hidden) > 52:
-            return incumbent
-        self.expanded += 1
-        try:
-            worlds = _worlds(board, hidden, count, 65_536)
-            tree = WorldPartitions(board, hidden, worlds, 250_000)
-            first = hidden.index(int(np.ravel_multi_index(incumbent.cells[0], board.cells.shape)))
-            scores = self.actor(*batch_inputs([self.current]))[0].numpy()
-            order = sorted(range(len(hidden)), key=lambda i: scores[hidden[i]], reverse=True)
-            result = tree.compare(first, order)
-            if result is None:
-                return incumbent
-            self.rechecked += 1
-            candidate, _, wins, _ = result
-            self.last_guess.update(verified_worlds=count, optimal_wins=wins)
-            if candidate == first:
-                return incumbent
-            self.review_switches += 1
-            cell = hidden[candidate]
-            risk = float(self.current.planes[0].flat[cell])
-            self.last_guess.update(mine_risk=risk, rollout_worlds=0, rollout_wins=None)
-            return Move("guess", (divmod(cell, board.cols),), risk, "model candidate with higher exact terminal value")
-        except BudgetExceeded:
-            return incumbent
+from ms.partition_policy import PartitionActor
 
 
 def evaluate(seed, policy_class=PartitionActor):

@@ -283,6 +283,8 @@ class Session:
             rules=self.spec["rules"],
             classic_colors=self.spec["classic_colors"],
             calibration=cal,
+            partial=self.spec.get("partial",False),
+            chroma=self.spec.get("chroma",False),
         )
         for label, cell in self.labels.items():
             value = {"flag": -2, "hit": "lost", "mine": "lost"}.get(label)
@@ -373,6 +375,9 @@ class Session:
                                             controls=self.controls,
                                             hybrid=True,
                                             rules=self.spec["rules"],
+                                            opening=self.spec.get("opening","zero"),
+                                            strategy=self.spec.get("strategy","verified"),
+                                            no_guess=self.spec.get("no_guess",False),
                                         )
                                     except Exception as exc:
                                         if isinstance(exc, (ReadbackError, Unreadable)) and isinstance(self.port, DesktopGame):

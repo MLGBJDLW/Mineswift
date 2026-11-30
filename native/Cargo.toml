@@ -1,0 +1,14 @@
+[package]
+name = "mineswift-core"
+version = "0.1.1"
+edition = "2021"
+
+[lib]
+name = "_mineswift_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.27", features = ["extension-module", "abi3-py310", "num-bigint", "generate-import-lib"] }
+num-bigint = "0.4"
+num-traits = "0.2"
+num-integer = "0.1"

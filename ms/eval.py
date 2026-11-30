@@ -134,10 +134,10 @@ class GameStats:
 
 
 def play_game(seed: int, policy, cfg: Config, max_moves: int = MAX_MOVES, *,
-              opening: str = 'random') -> GameResult:
+              opening: str = 'random', first_click_rule=None) -> GameResult:
     """One game, no re-rolls. Losses are labelled by whether a safe move was available."""
     rng = np.random.default_rng(seed * 1_000_003 + 7)
-    mf = Minefield(cfg, rng)
+    mf = Minefield(cfg, rng) if first_click_rule is None else Minefield(cfg,rng,first_click_rule=first_click_rule)
     moves = 0
     degraded = solved = switches = 0
     rollout_comparisons = rollout_switches = deadguess_found = deadguess_switches = 0
@@ -173,6 +173,8 @@ def play_game(seed: int, policy, cfg: Config, max_moves: int = MAX_MOVES, *,
             return finish("win" if mf.won else "stuck")
         if move.kind == "flag":
             for (r, c) in move.cells:
+                if not mf.mines[r * cfg.cols + c]:
+                    return finish("logic")
                 mf.flag(r * cfg.cols + c)
             moves += 1
             continue
@@ -182,7 +184,7 @@ def play_game(seed: int, policy, cfg: Config, max_moves: int = MAX_MOVES, *,
         moves += 1
         if res == "boom":
             # a loss is a logic bug iff a zero-risk move existed and was not taken
-            outcome = "logic" if safe else "guess"
+            outcome = "logic" if move.kind == "open" or safe else "guess"
             return finish(outcome)
     return finish("win" if mf.won else "stuck")
 

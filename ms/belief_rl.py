@@ -19,7 +19,7 @@ from .engine import Config, Minefield, neighbour_ids
 from .opening import first_cell
 from .posterior import sample_layouts
 from .rollout import _seed
-from .solver import BudgetExceeded, Cell, Move, Solver
+from .solver import NEIGHBOURS, BudgetExceeded, Cell, Move, Solver
 
 
 @dataclass
@@ -33,13 +33,13 @@ def _neighbors(rows, cols):
     return neighbour_ids(rows, cols)  # -1 indexes an appended off-board zero
 
 
-def sampled_reveals(board, planes):
-    layouts = sample_layouts(board, 32, Random(_seed(board)))
+def sampled_reveals(board, planes, offsets=NEIGHBOURS):
+    layouts = sample_layouts(board, 32, Random(_seed(board)), offsets=offsets)
     if layouts is None:
         return
     mines = np.stack(layouts)
     safe = ~mines
-    nb = _neighbors(board.rows, board.cols)
+    nb = neighbour_ids(board.rows, board.cols, offsets)
     digits = np.pad(mines, ((0, 0), (0, 1)))[:, nb].sum(axis=2)
     legal = board.covered()
     flags = np.append(board.flags(), False)[nb].sum(axis=1)
@@ -55,7 +55,7 @@ def sampled_reveals(board, planes):
     planes[5].ravel()[valid] = hist[0, valid]
 
 
-def observe(board: Board, belief: dict[Cell, float] | None, count: int, sample_large=False) -> Observation:
+def observe(board: Board, belief: dict[Cell, float] | None, count: int, sample_large=False, *, offsets=NEIGHBOURS) -> Observation:
     """Encode visible clues, exact marginal risk and possible safe-click observations."""
     legal = board.covered()
     planes = np.zeros((6, board.rows, board.cols), dtype=np.float32)
@@ -69,12 +69,12 @@ def observe(board: Board, belief: dict[Cell, float] | None, count: int, sample_l
     hidden = tuple(map(int, np.flatnonzero(legal)))
     if count <= 96 and len(hidden) <= 48:
         try:
-            worlds = _worlds(board, hidden, count, 6000)
+            worlds = _worlds(board, hidden, count, 6000, offsets=offsets)
         except BudgetExceeded:
             if sample_large:
-                sampled_reveals(board, planes)
+                sampled_reveals(board, planes, offsets)
             return Observation(board.cells, planes)
-        reveals = _observations(board, hidden, worlds)
+        reveals = _observations(board, hidden, worlds, offsets=offsets)
         planes[2][legal] = 1  # exact observation distribution available
         for i, cell in enumerate(hidden):
             groups = Counter(row[i] for row, mines in zip(reveals, worlds) if not (mines >> i) & 1)
@@ -84,7 +84,7 @@ def observe(board: Board, belief: dict[Cell, float] | None, count: int, sample_l
             planes[4].flat[cell] = sum(n == 1 for n in groups.values()) / safe
             planes[5].flat[cell] = log2(sum(key[0].bit_count() * n for key, n in groups.items()) / safe)
     elif sample_large:
-        sampled_reveals(board, planes)
+        sampled_reveals(board, planes, offsets)
     return Observation(board.cells, planes)
 
 
@@ -147,9 +147,9 @@ class Decision:
 class BeliefPolicy:
     name = "belief_rl"
 
-    def __init__(self, actor: BeliefActor, seed: int, raw_only: bool = False):
+    def __init__(self, actor: BeliefActor, seed: int, raw_only: bool = False, *, offsets=NEIGHBOURS):
         self.actor = actor
-        self.solver = Solver(seed=seed, max_nodes=None)
+        self.solver = Solver(seed=seed, max_nodes=None, offsets=offsets)
         self.guesses = 0
         self.raw_only = raw_only
 
@@ -158,7 +158,8 @@ class BeliefPolicy:
         move = self.solver.deduce(board, belief=belief)
         if move is not None:
             return move
-        return observe(board, belief, self.solver.last_stats["solutions"], isinstance(self.actor, ReturnActor))
+        return observe(board, belief, self.solver.last_stats["solutions"], isinstance(self.actor, ReturnActor),
+                       offsets=self.solver.offsets)
 
     @torch.no_grad()
     def choose(self, obs, rng=None):

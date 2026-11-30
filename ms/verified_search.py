@@ -8,7 +8,7 @@ import torch
 from .belief_rl import batch_inputs
 from .belief_search import RolloutActor
 from .endgame import _observations, _Search, _worlds
-from .solver import BudgetExceeded, Move
+from .solver import NEIGHBOURS, BudgetExceeded, Move
 
 
 @dataclass(frozen=True)
@@ -19,9 +19,9 @@ class Limits:
     tree: int = 150_000
 
 
-def compare_choices(board, hidden, worlds, incumbent, order, work):
+def compare_choices(board, hidden, worlds, incumbent, order, work, *, offsets=NEIGHBOURS):
     """Every returned score is exact for optimal subsequent play in these worlds."""
-    search = _Search(worlds, _observations(board, hidden, worlds), board.mines_left, len(hidden), work)
+    search = _Search(worlds, _observations(board, hidden, worlds, offsets=offsets), board.mines_left, len(hidden), work)
     remaining = (1 << len(hidden)) - 1
     feasible = (1 << len(worlds)) - 1
     safe = [feasible & ~mines for mines in search.mine_worlds]
@@ -35,7 +35,7 @@ def compare_choices(board, hidden, worlds, incumbent, order, work):
         if cell == incumbent or safe[cell].bit_count() <= best_wins:
             continue
         try:
-            wins = search._click(remaining, safe[cell], cell)
+            wins = search._click(remaining, safe[cell], cell, best_wins + 1)
         except BudgetExceeded:
             complete = False
             break
@@ -47,8 +47,8 @@ def compare_choices(board, hidden, worlds, incumbent, order, work):
 class VerifiedActor(RolloutActor):
     name = "belief_verified"
 
-    def __init__(self, actor, seed):
-        super().__init__(actor, seed)
+    def __init__(self, actor, seed, *, offsets=NEIGHBOURS):
+        super().__init__(actor, seed, offsets=offsets)
         self.checked = self.complete = self.eligible = 0
         self.changes = []
         self.extra_seconds = 0.
@@ -72,12 +72,12 @@ class VerifiedActor(RolloutActor):
         start = perf_counter()
         self.eligible += 1
         try:
-            worlds = _worlds(board, hidden, count, limits.enumeration)
+            worlds = _worlds(board, hidden, count, limits.enumeration, offsets=self.solver.offsets)
             r, c = move.cells[0]
             incumbent = hidden.index(r*board.cols + c)
             scores = self.actor(*batch_inputs([self.current]))[0].numpy()
             order = sorted(range(len(hidden)), key=lambda i: scores[hidden[i]], reverse=True)
-            result = compare_choices(board, hidden, worlds, incumbent, order, limits.tree)
+            result = compare_choices(board, hidden, worlds, incumbent, order, limits.tree, offsets=self.solver.offsets)
             if result is None:
                 return move
             cell, original_wins, wins, complete = result

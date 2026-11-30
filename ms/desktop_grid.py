@@ -11,7 +11,7 @@ import time
 import numpy as np
 from PIL import Image, ImageGrab
 
-from .board import Board, COVERED, FLAG, Stuck, Unreadable
+from .board import Board, COVERED, FLAG, UNREADABLE, Stuck, Unreadable
 from .executor import WindowsMouse, _window_at
 from .perception import Calibration, GridFitError, Rect, fit_grid
 from .solver import Inconsistent, NEIGHBOURS, ORTHOGONAL, raw_constraints
@@ -29,6 +29,64 @@ def _axis_lines(centres, tolerance):
     values = np.sort(centres)
     groups = np.split(values, np.flatnonzero(np.diff(values) > tolerance) + 1)
     return np.array([np.median(group) for group in groups])
+
+
+def forced_flag_clusters(unknown,signatures,missing):
+    """Physical counter feasibility for repeated identical ink on a known closed face."""
+    groups={}
+    for cell in unknown:
+        signature=signatures.get(cell)
+        key=("glyph",signature) if signature is not None else ("opaque",cell)
+        groups.setdefault(key,[]).append(cell)
+    blocks=list(groups.items())
+    if not 0<=missing<=len(unknown):
+        return set()
+    # Bit k means that some assignment to the other clusters can account for k flags.
+    def totals(exclude):
+        possible=1
+        for j,(_,places) in enumerate(blocks):
+            if j!=exclude:
+                possible |= possible<<len(places)
+        return possible
+    if not (totals(None)>>missing)&1:
+        return set()
+    certain=set()
+    for j,(key,places) in enumerate(blocks):
+        if key[0]=="glyph" and not ((totals(j)>>missing)&1):
+            certain.update(places)
+    return certain
+
+
+def spectral_shape(pixels,shape):
+    """Cross-check both lattice frequencies on a tight board ROI."""
+    gray = pixels.astype(np.float32).mean(axis=2)
+    h,w = gray.shape
+    if min(h,w)<24:
+        return None
+    spectrum = np.abs(np.fft.rfft2(gray-gray.mean()))
+    rgb=pixels.astype(np.float32)
+    profiles=(np.abs(np.diff(rgb,axis=1)).mean(axis=(0,2)),np.abs(np.diff(rgb,axis=0)).mean(axis=(1,2)))
+    def count(axis,size,expected):
+        band = (spectrum[:3,:].sum(0)+spectrum[-2:,:].sum(0) if axis==0
+                else spectrum[:h//2+1,:3].sum(1))
+        ids = np.arange(3,min(61,size//6+1,len(band)-1))
+        if expected is not None:
+            ids=ids[ids==expected]
+        # Repeated artwork may have a stronger spectral peak than the lattice.
+        # Each predicted internal boundary must also carry a spatial edge.
+        def has_rulings(n):
+            profile=profiles[axis]
+            boundaries=(round(j*size/n)-1 for j in range(1,n))
+            return all(profile[max(0,x-2):x+3].max()>=profile.mean() for x in boundaries)
+        peaks=[int(i) for i in ids if band[i]>max(band[i-1],band[i+1],6*np.median(band[2:])) and has_rulings(i)]
+        if not peaks:
+            return None
+        strongest=max(band[i] for i in peaks)
+        return min(i for i in peaks if band[i]>=.45*strongest)
+    rows,cols=count(1,h,shape[0]),count(0,w,shape[1])
+    if rows and cols and abs((w/cols)/(h/rows)-1)<.12:
+        return rows,cols
+    return None
 
 
 def locate_lattices(pixels, shapes=None):
@@ -186,15 +244,21 @@ def find_lattice(pixels, rows, cols):
 
 
 def _plain_bevel(patch):
-    """Identify an unmarked raised grey cell without assuming (0, 0) is covered."""
-    if np.ptp(patch, axis=2).mean() >= 4 or not 130 < np.median(patch) < 252:
+    """A plain face with a raised top/left highlight and bottom/right shadow."""
+    # At fractional zoom the first row may include the dark grid line just
+    # outside the highlight. Compare parallel scan lines inside each strip.
+    centre = patch[4:-4, 4:-4]
+    level = centre.mean()
+    highlight = min(patch[:3, 4:-4].mean(axis=(1, 2)).max(),
+                    patch[4:-4, :3].mean(axis=(0, 2)).max())
+    shadow = max(patch[-3:, 4:-4].mean(axis=(1, 2)).min(),
+                 patch[4:-4, -3:].mean(axis=(0, 2)).min())
+    if highlight - level < 5 or level - shadow < 12 or highlight - shadow <= 38:
         return False
-    if np.percentile(patch[4:-4, 4:-4], 95) - np.percentile(patch[4:-4, 4:-4], 2) > 23:
-        return False
-    return (
-        patch[:3, 4:-4].mean() - patch[-3:, 4:-4].mean() > 38
-        and patch[4:-4, :3].mean() - patch[4:-4, -3:].mean() > 38
-    )
+    # Measure spatial variation per channel. A flat tinted surface can have
+    # a large range across channels even when every pixel is identical.
+    low, high = np.percentile(centre, (2, 95), axis=(0, 1))
+    return (high - low).max() <= 23
 
 
 def online_face(pixels, box, cols):
@@ -261,6 +325,26 @@ def _same_surface(colour, palette):
     return any(np.max(np.abs(colour - other)) <= 7 for other in palette)
 
 
+def _outlined_grid(pixels, rows, cols):
+    """Verify a tightly selected board by the outlines of individual keycaps."""
+    import cv2
+
+    height, width = pixels.shape[:2]
+    px, py = width / cols, height / rows
+    if min(rows, cols) < 3 or min(px, py) < 8 or not .92 < px/py < 1.08:
+        return False
+    edges = cv2.Canny(np.ascontiguousarray(pixels), 15, 40)
+    contours, _ = cv2.findContours(edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    present = np.zeros((rows, cols), bool)
+    for contour in contours:
+        x, y, w, h = cv2.boundingRect(contour)
+        if not (.52 * px <= w <= px and .52 * py <= h <= py and .7 < w/h < 1.4):
+            continue
+        cx, cy = (x + w/2) / px, (y + h/2) / py
+        if abs(cx % 1 - .5) <= .16 and abs(cy % 1 - .5) <= .18:
+            present[int(cy), int(cx)] = True
+    return present.mean() >= .75 and present.any(axis=0).all() and present.any(axis=1).all()
+
 
 class DesktopReader:
     def __init__(
@@ -273,11 +357,17 @@ class DesktopReader:
         rules="classic",
         classic_colors=False,
         calibration=None,
+        partial=False,
+        chroma=False,
     ):
         height, width = frame.shape[:2]
         self.cal = calibration if calibration is not None else self.fit(frame, shape)
         self.rows, self.cols = self.cal.rows, self.cal.cols
         cal = self.cal
+        first_x, first_y = cal.cell_center(0, 0)
+        last_x, last_y = cal.cell_center(self.rows - 1, self.cols - 1)
+        if not (0 <= first_x <= last_x < width and 0 <= first_y <= last_y < height):
+            raise Unreadable("拟合的格子中心超出所选棋盘。")
         # With a tight ROI, the two selected outer boundaries constrain the pitch
         # better than a least-squares fit to the centres of asymmetric bevels.
         if (
@@ -301,9 +391,12 @@ class DesktopReader:
         if not 0 < total < self.rows * self.cols:
             raise ValueError("总雷数必须在 1 与棋盘格数之间")
         self.total = total
+        self.partial, self.chroma = partial, chroma
+        self.session_flags = {0:[],1:[]}
         self.offsets = ORTHOGONAL if rules == "orthogonal" else NEIGHBOURS
         self.open_faces = []
         self.templates = {}
+        self.surfaces = None
         if tiles:
             folder = Path(tiles)
             if not folder.is_dir():
@@ -327,28 +420,49 @@ class DesktopReader:
                     covered = cell
                     break
         if covered is None and COVERED not in self.templates:
-            for cell in self.covered_samples(frame):
+            samples = self.covered_samples(frame)
+            if not samples:
+                self.surfaces = self._tile_surfaces(frame)
+                if self.surfaces is not None:
+                    samples = self.surfaces.samples
+            for cell in samples:
                 self.templates.setdefault(COVERED, []).append(_tile(self.crop(frame, *cell)))
         if covered is not None:
             r, c = covered
             if not (0 <= r < self.rows and 0 <= c < self.cols):
                 raise ValueError("请指定棋盘内的一个实际未开格")
-            self.templates.setdefault(COVERED, []).append(_tile(self.crop(frame, r, c)))
+            sample = self.crop(frame, r, c)
+            self.templates.setdefault(COVERED, []).append(_tile(sample))
+            if not _plain_bevel(_tile(sample)) and self.observation(frame, r, c)[1] is not None:
+                surfaces = self._tile_surfaces(frame)
+                if surfaces is not None and surfaces.observe(self.surface_crop(frame,r,c), (r + c) % 2)[0] is True:
+                    self.surfaces = surfaces
         if COVERED not in self.templates:
             raise Unreadable("请在预览里点一个未开格作为皮肤样本。")
         ref = self.templates[COVERED][0]
-        self.classic = classic_colors and _plain_bevel(ref)
-        self.flat = not _plain_bevel(ref)
+        self.flat = self.surfaces is not None or not _plain_bevel(ref)
+        self.classic = (classic_colors and not self.flat and np.ptp(ref, axis=2).mean() < 4
+                        and 130 < np.median(ref) < 252)
         self.cover_faces = [np.median(tile[5:-5, 5:-5], axis=(0, 1))
                             for tile in self.templates[COVERED]]
 
+    def _tile_surfaces(self, frame):
+        from .tile_surfaces import TileSurfaces
+        fractional=max(abs(k-round(k)) for k in (self.cal.pitch_x,self.cal.pitch_y,self.cal.x0,self.cal.y0))>.035
+        return TileSurfaces.discover(lambda r, c: self.surface_crop(frame,r,c), (self.rows, self.cols),
+                                     fractional=fractional)
+
     def observation(self, pixels, r, c):
-        from .tile_vision import observe
+        from .tile_surfaces import interior
+        from .tile_vision import observe, SIZE
 
         patch = self.crop(pixels, r, c)
-        h, w = patch.shape[:2]
-        dy, dx = max(1, round(h * .10)), max(1, round(w * .10))
-        return observe(patch[dy:-dy, dx:-dx])
+        if self.surfaces is not None:
+            on_cover, symbol = self.surfaces.observe(self.surface_crop(pixels,r,c), (r + c) % 2)
+            if on_cover is None:
+                symbol = np.zeros((SIZE, SIZE), np.uint8)
+            return np.median(patch, axis=(0, 1)), symbol
+        return observe(interior(patch))
 
     def covered_samples(self, pixels):
         """A numbered face identifies the open background, irrespective of its hue."""
@@ -379,9 +493,22 @@ class DesktopReader:
             samples.setdefault(parity, (cell, colour))
         return [cell for cell, _ in samples.values()]
 
-    def crop(self, image, r, c):
+    def surface_crop(self, image, r, c):
         cal = self.cal
         x, y = cal.x0 + c * cal.pitch_x, cal.y0 + r * cal.pitch_y
+        if max(abs(k-round(k)) for k in (cal.pitch_x,cal.pitch_y,cal.x0,cal.y0)) > .035:
+            import cv2
+            h,w=round(cal.pitch_y),round(cal.pitch_x)
+            xs=x+(np.arange(w,dtype=np.float32)+.5)*(cal.pitch_x/w)-.5
+            ys=y+(np.arange(h,dtype=np.float32)+.5)*(cal.pitch_y/h)-.5
+            mx,my=np.meshgrid(xs,ys)
+            return cv2.remap(image,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,
+                             borderMode=cv2.BORDER_REPLICATE)
+        return self.crop(image,r,c)
+
+    def crop(self, image,r,c):
+        cal=self.cal
+        x,y=cal.x0+c*cal.pitch_x,cal.y0+r*cal.pitch_y
         return image[
             max(0, round(y)) : round(y + cal.pitch_y),
             max(0, round(x)) : round(x + cal.pitch_x),
@@ -393,11 +520,20 @@ class DesktopReader:
         try:
             return fit_grid(pixels, Rect(0, 0, width, height), *shape)
         except GridFitError:
+            inferred = spectral_shape(pixels,shape)
+            if inferred is not None:
+                rows,cols=inferred
+                return Calibration(rows,cols,0,0,width/cols,height/rows)
             if None in shape:
                 raise
             rows, cols = shape
             padded = np.pad(pixels, ((3, 3), (3, 3), (0, 0)), mode="edge")
-            box = find_lattice(padded, rows, cols)
+            try:
+                box = find_lattice(padded, rows, cols)
+            except Unreadable:
+                if _outlined_grid(pixels, rows, cols):
+                    return Calibration(rows, cols, 0, 0, width / cols, height / rows)
+                raise
             if max(abs(a - b) for a, b in zip(box, (3, 3, width + 3, height + 3))) > 2:
                 raise Unreadable("OpenCV 检测的格线与框选边界不相符")
             return Calibration(rows, cols, 0, 0, width / cols, height / rows)
@@ -418,9 +554,30 @@ class DesktopReader:
             with path.open("xb") as out:
                 Image.fromarray(pixels).save(out, format="PNG")
 
-    def decode(self, pixels, layout, previous=None, *, final_targets=()):
+    def learn_flag(self,cell,before,after,stable,counters):
+        old,new,again=counters
+        if old is None or new is None or again!=new or new!=old-1:
+            return False
+        if not np.array_equal(after,stable) or before.shape!=after.shape:
+            return False
+        r,c=cell
+        a,b=self.crop(before,r,c),self.crop(after,r,c)
+        if a.shape!=b.shape or np.mean(np.abs(a.astype(float)-b))<2:
+            return False
+        x,y=round(self.cal.x0+c*self.cal.pitch_x),round(self.cal.y0+r*self.cal.pitch_y)
+        right,bottom=round(self.cal.x0+(c+1)*self.cal.pitch_x),round(self.cal.y0+(r+1)*self.cal.pitch_y)
+        different=np.any(before!=after,axis=2)
+        different[max(0,y):bottom,max(0,x):right]=False
+        if different.any():
+            return False
+        self.session_flags[(r+c)%2].append(_tile(b))
+        return True
+
+    def decode(self, pixels, layout, previous=None, *, final_targets=(), counter=None):
         # Each live port holds one verified frame from this calibration. Compare
         # the entire tile, including bevel and ink, before reusing any reading.
+        if previous is not None and np.any(previous[1]==UNREADABLE):
+            previous=None
         cells = (np.empty((self.rows, self.cols), dtype=np.int8)
                  if previous is None else previous[1].copy())
         old_pixels = None if previous is None else previous[0]
@@ -429,6 +586,7 @@ class DesktopReader:
 
         unknown = []
         marked = []
+        closed_marks = {}
         blanks = []
         open_faces = self.open_faces.copy()
         for r, c in (() if same else np.ndindex(cells.shape)):
@@ -436,6 +594,9 @@ class DesktopReader:
             if old_pixels is not None and np.array_equal(crop, self.crop(old_pixels, r, c)):
                 continue
             patch = _tile(crop)
+            if any(np.abs(patch-ref).max()<=2 for ref in self.session_flags[(r+c)%2]):
+                cells[r,c]=FLAG
+                continue
             scores = sorted(
                 (
                     (
@@ -468,24 +629,51 @@ class DesktopReader:
             if marker == FLAG and FLAG not in self.templates:
                 cells[r, c] = FLAG
                 continue
+            if self.surfaces is not None:
+                on_cover, symbol = self.surfaces.observe(self.surface_crop(pixels,r,c), (r + c) % 2)
+                if on_cover is None:
+                    unknown.append((r + 1, c + 1))
+                elif symbol is None:
+                    cells[r, c] = COVERED if on_cover else 0
+                else:
+                    marked.append((r, c, None, symbol, on_cover))
+                continue
             colour, symbol = self.observation(pixels, r, c)
             if symbol is None:
                 blanks.append((r, c, colour))
             else:
-                marked.append((r, c, colour, symbol))
+                marked.append((r, c, colour, symbol, self.flat and _same_surface(colour, self.cover_faces)))
 
-        for (r, c, colour, _), label in zip(marked, classify([entry[3] for entry in marked])):
-            on_cover = self.flat and _same_surface(colour, self.cover_faces)
+        labels=classify([entry[3] for entry in marked])
+        if self.chroma:
+            from .tile_vision import OTHER, chroma_symbol, corroborate_chroma
+            from .tile_surfaces import interior
+            undecided=[i for i,label in enumerate(labels) if label==OTHER]
+            features=[]
+            for i in undecided:
+                r,c,_,_,on_cover=marked[i]
+                ref=None
+                if self.surfaces is not None:
+                    parity=(r+c)%2
+                    idx=self.surfaces.cover_indices[parity]
+                    ref=self.surfaces.refs[parity][idx if on_cover else 1-idx]
+                crop_rgb = self.surface_crop(pixels,r,c) if ref is not None else self.crop(pixels,r,c)
+                features.append(chroma_symbol(interior(crop_rgb),ref))
+            for i,label in zip(undecided,corroborate_chroma([marked[i][3] for i in undecided],features)):
+                labels[i]=label
+        for (r, c, colour, symbol, on_cover), label in zip(marked, labels):
             if label == MINE_CLASS:
                 return Frame(layout, "lost")
             if label == FLAG_CLASS and (on_cover or not self.flat) and FLAG not in self.templates:
                 cells[r, c] = FLAG
             elif 1 <= label <= 8 and not on_cover and label not in self.templates:
                 cells[r, c] = label
-                if not _same_surface(colour, open_faces):
+                if colour is not None and not _same_surface(colour, open_faces):
                     open_faces.append(colour)
             else:
                 unknown.append((r + 1, c + 1))
+                if on_cover and symbol.any():
+                    closed_marks[r+1,c+1]=((r+c)%2,symbol.tobytes(),self.crop(pixels,r,c).tobytes())
         for r, c, colour in blanks:
             if self.flat and _same_surface(colour, self.cover_faces):
                 cells[r, c] = COVERED
@@ -494,10 +682,45 @@ class DesktopReader:
             else:
                 unknown.append((r + 1, c + 1))
         if unknown:
+            if counter is not None and closed_marks:
+                # Nonflags (including a marked covered cell or a digit) stay possible
+                # until the independent physical flag count excludes every alternative.
+                for r,c in unknown:
+                    cells[r-1,c-1]=UNREADABLE
+                missing = self.total-counter-int((cells==FLAG).sum())
+                proved=forced_flag_clusters(unknown,closed_marks,missing)
+                if proved:
+                    trial=np.where((cells==FLAG)|(cells==UNREADABLE),COVERED,cells).astype(np.int8)
+                    from .solver import Solver, BudgetExceeded
+                    try:
+                        Solver(max_nodes=12000,offsets=self.offsets).measure(
+                            Board(self.rows,self.cols,trial,self.total),exact_only=True)
+                    except (Inconsistent,BudgetExceeded):
+                        pass
+                    else:
+                        for r,c in proved:
+                            cells[r-1,c-1]=FLAG
+                        unknown=[p for p in unknown if p not in proved]
+        if unknown:
+            if self.surfaces is not None and self.surfaces.all_closed:
+                learned = self._tile_surfaces(pixels)
+                if learned is not None and not learned.all_closed and all(
+                    learned.refs[k][idx].shape == self.surfaces.refs[k][0].shape and
+                    np.max(np.abs(learned.refs[k][idx] - self.surfaces.refs[k][0])) <= 2
+                    for k, idx in enumerate(learned.cover_indices)
+                ):
+                    self.surfaces = learned
+                    return self.decode(pixels, layout, final_targets=final_targets,counter=counter)
+            if self.partial and not final_targets and len(unknown)<=max(4,cells.size//5):
+                for r,c in unknown:
+                    cells[r-1,c-1]=UNREADABLE
+                return Frame(layout,"playing",Board(self.rows,self.cols,cells,self.total-int((cells==FLAG).sum())))
             raise Unreadable(
                 f"无法确认 {len(unknown)} 格，首个为 {unknown[0]}；可为当前皮肤提供图块"
             )
         closed = int(np.count_nonzero(cells < 0))
+        if np.any(cells==UNREADABLE):
+            return Frame(layout,"playing",Board(self.rows,self.cols,cells,self.total-int((cells==FLAG).sum())))
         if closed < self.total:
             raise Unreadable("未开格少于总雷数，请核对皮肤和总雷数")
         if final_targets and closed != self.total:
@@ -637,7 +860,10 @@ class DesktopGame:
             folder,
             args.rules,
             args.classic_colors,
+            partial=getattr(args,"partial",False),
+            chroma=getattr(args,"chroma",False),
         )
+        self.counter_region=getattr(args,"counter_region",None)
         if args.sample_tile:
             self.reader.save_samples(frame, args.tiles, args.sample_tile)
         cal = self.reader.cal
@@ -761,12 +987,47 @@ class DesktopGame:
             ).convert("RGB")
         )
 
+    def independent_counter(self):
+        selector=getattr(self,"counter_selector",None)
+        if getattr(self,"page",None) is not None:
+            selector=selector or "#mines-left"
+            elem=self.page.locator(selector)
+            if elem.count()==1 and elem.is_visible():
+                text=elem.inner_text().strip()
+                if re.fullmatch(r"-?\d{1,4}",text):
+                    return int(text)
+        box=getattr(self,"counter_region",None)
+        if box:
+            from .web_vision import Sprites
+            if not hasattr(self,"counter_digits"):
+                self.counter_digits=Sprites.load().digits
+            image=ImageGrab.grab(bbox=tuple(box),all_screens=True).convert("RGB")
+            w,h=image.size
+            count=round(w/h*23/13)
+            if 1<=count<=4:
+                try:
+                    return int("".join(str(self.counter_digits.read(image.crop(
+                        (round(i*w/count),0,round((i+1)*w/count),h)))) for i in range(count)))
+                except Unreadable:
+                    return None
+        return None
+
     def read(self):
         self.last_pixels = None
         self.last_pixels = self.capture()
         previous = getattr(self, "_verified", None)
+        counter=self.independent_counter()
+        candidate=getattr(self,"_flag_change",None)
+        if candidate is not None:
+            pos,old,prior,second=candidate
+            if second is not None and self.reader.learn_flag(pos,old,second[0],self.last_pixels,(prior,second[1],counter)):
+                self._flag_change=None
+                previous=None
+            else:
+                self._flag_change=(pos,old,prior,(self.last_pixels.copy(),counter))
         try:
-            frame = self.reader.decode(self.last_pixels, self.layout, previous)
+            frame = (self.reader.decode(self.last_pixels,self.layout,previous,counter=counter) if counter is not None
+                     else self.reader.decode(self.last_pixels,self.layout,previous))
         except Unreadable:
             frame = self.final_reveal(self.last_pixels)
             if frame is None:
@@ -879,6 +1140,11 @@ class DesktopGame:
         self._before_input = self.last_pixels
         self._last_reveal = None
         board = before.board
+        self._flag_change=None
+        if button=="right" and board.cells[cell]==COVERED:
+            counter=self.independent_counter()
+            if counter is not None:
+                self._flag_change=(cell,self.last_pixels.copy(),counter,None)
         targets = []
         if button == "left" and board.cells[cell] == COVERED:
             targets = [cell]

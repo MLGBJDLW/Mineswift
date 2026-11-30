@@ -4,6 +4,7 @@ mask itself."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -25,18 +26,24 @@ INTERMEDIATE = Config(16, 16, 40)
 EXPERT = Config(16, 30, 99)
 
 
-def neighbour_ids(rows: int, cols: int) -> np.ndarray:
-    """(rows*cols, 8) neighbour index table, with -1 where off-board."""
-    out = np.full((rows * cols, 8), -1, dtype=np.int32)
+def neighbour_ids(rows: int, cols: int, offsets=NEIGHBOURS) -> np.ndarray:
+    """Read-only neighbor table in the selected topology, padded with -1."""
+    return _neighbor_table(rows, cols, tuple(offsets))
+
+
+@lru_cache(maxsize=64)
+def _neighbor_table(rows, cols, offsets):
+    out = np.full((rows * cols, len(offsets)), -1, dtype=np.int32)
     for r in range(rows):
         for c in range(cols):
             i = r * cols + c
             k = 0
-            for dr, dc in NEIGHBOURS:
+            for dr, dc in offsets:
                 rr, cc = r + dr, c + dc
                 if 0 <= rr < rows and 0 <= cc < cols:
                     out[i, k] = rr * cols + cc
                     k += 1
+    out.flags.writeable = False
     return out
 
 
@@ -44,11 +51,14 @@ class Minefield:
     """Bit-exact simulator. `visible` mirrors what the player can see:
     -1 covered, -2 flagged, 0..8 revealed."""
 
-    def __init__(self, cfg: Config, rng: np.random.Generator):
+    def __init__(self, cfg: Config, rng: np.random.Generator, *, offsets=NEIGHBOURS, first_click_rule=None):
         self.cfg = cfg
         self.rng = rng
+        self.first_click_rule=first_click_rule or ("zero" if cfg.first_click_safe else "unprotected")
+        if self.first_click_rule not in ("zero","single","unprotected"):
+            raise ValueError("unknown first-click protection")
         self.n = cfg.rows * cfg.cols
-        self.nb = neighbour_ids(cfg.rows, cfg.cols)
+        self.nb = neighbour_ids(cfg.rows, cfg.cols, offsets)
         self.mines = np.zeros(self.n, dtype=bool)
         self.visible = np.full(self.n, -1, dtype=np.int8)
         self.placed = False
@@ -58,8 +68,9 @@ class Minefield:
     # -- rules -------------------------------------------------------------
     def _place(self, safe_idx: int) -> None:
         free = np.ones(self.n, dtype=bool)
-        if self.cfg.first_click_safe:
+        if self.first_click_rule in ("zero","single"):
             free[safe_idx] = False
+        if self.first_click_rule=="zero":
             free[self.nb[safe_idx][self.nb[safe_idx] >= 0]] = False
         idx = np.flatnonzero(free)
         pick = self.rng.choice(idx, size=self.cfg.mines, replace=False)
@@ -68,13 +79,7 @@ class Minefield:
         self.placed = True
 
     def _adjacent_counts(self) -> np.ndarray:
-        m = self.mines.astype(np.int32)
-        cnt = np.zeros(self.n, dtype=np.int32)
-        for k in range(8):
-            ids = self.nb[:, k]
-            ok = ids >= 0
-            cnt[ok] += m[ids[ok]]
-        return cnt
+        return np.append(self.mines, False)[self.nb].sum(axis=1, dtype=np.int32)
 
     def load(self, mines: np.ndarray) -> None:
         """Install a mine layout directly (deterministic tests and replays).

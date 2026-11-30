@@ -1,0 +1,838 @@
+{
+  "before_training": {
+    "split": "holdout",
+    "chrome": "157.0.8103.79",
+    "weights_sha256": "46a1bf69120042f9b684e13be62bf3da81bb9ca17a246923637b94f90d3949d1",
+    "boards": {
+      "rejected": 12,
+      "exact": 24
+    },
+    "digits": {
+      "correct": 2787,
+      "wrong": 0,
+      "rejected": 93
+    },
+    "six": {
+      "correct": 360,
+      "wrong": 0,
+      "rejected": 0
+    },
+    "median_cpu_decode_ms_per_100_cells": 16.84,
+    "groups": {
+      "Constantia/blue/16": {
+        "correct": 73,
+        "wrong": 0,
+        "rejected": 7,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/blue/24": {
+        "correct": 71,
+        "wrong": 0,
+        "rejected": 9,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/blue/37.5": {
+        "correct": 70,
+        "wrong": 0,
+        "rejected": 10,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/green/16": {
+        "correct": 73,
+        "wrong": 0,
+        "rejected": 7,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/green/24": {
+        "correct": 70,
+        "wrong": 0,
+        "rejected": 10,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/green/37.5": {
+        "correct": 70,
+        "wrong": 0,
+        "rejected": 10,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/dark/16": {
+        "correct": 65,
+        "wrong": 0,
+        "rejected": 15,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/dark/24": {
+        "correct": 77,
+        "wrong": 0,
+        "rejected": 3,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/dark/37.5": {
+        "correct": 78,
+        "wrong": 0,
+        "rejected": 2,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Garamond/blue/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/blue/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/blue/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/green/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/green/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/green/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/dark/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/dark/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/dark/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/blue/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/blue/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/blue/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/green/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/green/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/green/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/dark/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/dark/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/dark/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/blue/16": {
+        "correct": 73,
+        "wrong": 0,
+        "rejected": 7,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Tw Cen MT/blue/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/blue/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/green/16": {
+        "correct": 74,
+        "wrong": 0,
+        "rejected": 6,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Tw Cen MT/green/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/green/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/dark/16": {
+        "correct": 73,
+        "wrong": 0,
+        "rejected": 7,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Tw Cen MT/dark/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/dark/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      }
+    }
+  },
+  "after_training": {
+    "split": "holdout",
+    "chrome": "157.0.8103.79",
+    "weights_sha256": "abd046ef94054239e2bc171a34c9bafc61af939c41d8a506798d67515f57c69e",
+    "boards": {
+      "rejected": 10,
+      "exact": 26
+    },
+    "digits": {
+      "correct": 2820,
+      "wrong": 0,
+      "rejected": 60
+    },
+    "six": {
+      "correct": 360,
+      "wrong": 0,
+      "rejected": 0
+    },
+    "median_cpu_decode_ms_per_100_cells": 17.39,
+    "groups": {
+      "Constantia/blue/16": {
+        "correct": 73,
+        "wrong": 0,
+        "rejected": 7,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/blue/24": {
+        "correct": 78,
+        "wrong": 0,
+        "rejected": 2,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/blue/37.5": {
+        "correct": 78,
+        "wrong": 0,
+        "rejected": 2,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/green/16": {
+        "correct": 75,
+        "wrong": 0,
+        "rejected": 5,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/green/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Constantia/green/37.5": {
+        "correct": 78,
+        "wrong": 0,
+        "rejected": 2,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/dark/16": {
+        "correct": 68,
+        "wrong": 0,
+        "rejected": 12,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Constantia/dark/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Constantia/dark/37.5": {
+        "correct": 78,
+        "wrong": 0,
+        "rejected": 2,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Garamond/blue/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/blue/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/blue/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/green/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/green/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/green/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/dark/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/dark/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Garamond/dark/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/blue/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/blue/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/blue/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/green/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/green/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/green/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/dark/16": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/dark/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Leelawadee UI/dark/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/blue/16": {
+        "correct": 70,
+        "wrong": 0,
+        "rejected": 10,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Tw Cen MT/blue/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/blue/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/green/16": {
+        "correct": 70,
+        "wrong": 0,
+        "rejected": 10,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Tw Cen MT/green/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/green/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/dark/16": {
+        "correct": 72,
+        "wrong": 0,
+        "rejected": 8,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected"
+      },
+      "Tw Cen MT/dark/24": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      },
+      "Tw Cen MT/dark/37.5": {
+        "correct": 80,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "exact"
+      }
+    }
+  }
+}

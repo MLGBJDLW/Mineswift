@@ -8,15 +8,15 @@ from .belief_rl import BeliefPolicy, batch_inputs
 from .endgame import _worlds
 from .engine import Config, Minefield
 from .rollout import _finish
-from .solver import BudgetExceeded, Move
+from .solver import NEIGHBOURS, BudgetExceeded, Move
 
 
 class RolloutActor(BeliefPolicy):
     name = "belief_rollout"
 
-    def __init__(self, actor, seed, *, world_limit=32, cell_limit=24, candidate_limit=8):
-        super().__init__(actor, seed)
-        self.continuation = BeliefPolicy(actor, seed)
+    def __init__(self, actor, seed, *, world_limit=32, cell_limit=24, candidate_limit=8, offsets=NEIGHBOURS):
+        super().__init__(actor, seed, offsets=offsets)
+        self.continuation = BeliefPolicy(actor, seed, offsets=offsets)
         self.searches = self.switches = 0
         self.world_limit, self.cell_limit, self.candidate_limit = world_limit, cell_limit, candidate_limit
         self.last_guess = {}
@@ -39,7 +39,7 @@ class RolloutActor(BeliefPolicy):
             scores = logits.numpy()
             candidates = sorted(hidden, key=lambda cell: scores[cell], reverse=True)[:self.candidate_limit]
             try:
-                worlds = _worlds(board, hidden, count, 6000)
+                worlds = _worlds(board, hidden, count, 6000, offsets=self.solver.offsets)
             except BudgetExceeded:
                 worlds = []
             if worlds:
@@ -58,7 +58,7 @@ class RolloutActor(BeliefPolicy):
     def _terminal_wins(self, board, hidden, worlds, candidates):
         flags = board.flags().ravel()
         cfg = Config(board.rows, board.cols, int(flags.sum()) + board.mines_left, False)
-        field = Minefield(cfg, np.random.default_rng(0))
+        field = Minefield(cfg, np.random.default_rng(0), offsets=self.solver.offsets)
         wins = [0] * len(candidates)
         moves = {}
 

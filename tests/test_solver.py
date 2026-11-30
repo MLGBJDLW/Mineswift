@@ -10,9 +10,10 @@ import random
 import numpy as np
 import pytest
 
-from ms.board import COVERED, FLAG, QUESTION, Board
+from ms.board import COVERED, FLAG, QUESTION, UNREADABLE, Board
 from ms.engine import Config, Minefield, neighbour_ids
-from ms.solver import Inconsistent, Solver, Constraint, count_group_dp, enumerate_group, raw_constraints, simplify
+from ms.solver import (BudgetExceeded, Inconsistent, Solver, Constraint, count_group_dp,
+                       enumerate_group, raw_constraints, sample_group, simplify)
 
 
 def brute(cells, group):
@@ -51,7 +52,9 @@ def test_enumeration_matches_brute_force(trial):
     if not ref:
         with pytest.raises(Inconsistent):
             count_group_dp(group, 4)
-        pytest.skip("unsatisfiable constraint set")
+        with pytest.raises(Inconsistent):
+            enumerate_group(group, 10 ** 7)
+        return
     gc, succ_by_k, hist, n_sol, _ = enumerate_group(group, 10 ** 7)
     assert count_group_dp(group, 4)[:4] == (gc, succ_by_k, hist, n_sol)
     expected_hist: dict[int, int] = {}
@@ -84,14 +87,90 @@ def test_simplify_preserves_solution_set(trial):
     rng = random.Random(1000 + trial)
     cells, group = random_group(rng, rng.randint(2, 7), rng.randint(1, 3))
     ref = brute(cells, group)
-    if not ref:
-        pytest.skip("unsatisfiable constraint set")
-    simp = simplify(group)
-    left = {x for c in simp for x in c.cells}
-    before = {frozenset(k for k, v in st.items() if v == 1 and k in left) for st in ref}
-    after = ({frozenset(k for k, v in st.items() if v == 1)
-              for st in brute(sorted(left), simp)} if simp else {frozenset()})
-    assert before == after
+    try:
+        simp = simplify(group)
+    except Inconsistent:
+        assert not ref
+        return
+    assert {x for c in simp for x in c.cells} == {x for c in group for x in c.cells}
+    assert brute(cells, simp) == ref
+
+
+def test_inverse_path_weights_with_different_branch_sizes(monkeypatch):
+    group = [Constraint((0, 1), 1), Constraint((1, 2, 3), 1)]
+    # Four equally weighted trial tickets. Two reach B immediately, the other
+    # two split between C and D; all three layouts must have equal mass.
+    class Tickets:
+        picks = iter((1, 1, 0, 2, 0, 3))
+
+        def choice(self, cells, *, size, replace):
+            picked = next(self.picks)
+            assert size == 1 and not replace and picked in cells
+            return [picked]
+
+    monkeypatch.setattr("ms.solver.SAMPLE_SECONDS", 30)
+    cells, hits, hist, total, _ = sample_group(group, Tickets(), 4)
+    exact_cells, exact_hits, exact_hist, exact_total, _ = enumerate_group(group, None)
+    assert cells == exact_cells and total == 4 * exact_total
+    assert hist == {k: 4 * n for k, n in exact_hist.items()}
+    assert hits == [{k: 4 * n for k, n in h.items()} for h in exact_hits]
+    assert sum(hits[1].values()) * 3 == total
+    assert sample_group([Constraint((0, 1), 2)], Tickets(), 1)[:4] == (
+        [0, 1], [{2: 1}, {2: 1}], {2: 1}, 1)
+
+
+def test_one_sample_cannot_prove_an_open_or_flag():
+    cells = np.array([[COVERED, 1, COVERED, COVERED, COVERED]], dtype=np.int8)
+    solver = Solver(max_nodes=0, max_samples=1)
+    exposed_counts = {}
+    move = solver.decide(Board(1, 5, cells, 2), exact_guess_counts=exposed_counts)
+    assert move.kind == "guess" and solver.last_stats["degraded"] and not exposed_counts
+
+
+@pytest.mark.parametrize("numerators", [(1, 10**24 - 1), (10**24 - 1, 5*10**23, 5*10**23 + 1)])
+def test_near_certainty_is_still_a_guess(monkeypatch, numerators):
+    total = 10**24
+    board = Board(1, len(numerators), np.full((1, len(numerators)), COVERED, np.int8),
+                  sum(numerators) // total)
+    solver = Solver()
+
+    def measured(board, stats, *, mine_counts):
+        stats.update(solutions=total, degraded=False)
+        mine_counts.update({(0, i): n for i, n in enumerate(numerators)})
+        return {p: n / total for p, n in mine_counts.items()}, []
+
+    monkeypatch.setattr(solver, "measure", measured)
+    assert solver.decide(board).kind == "guess"
+
+
+def test_budgeted_solver_switches_to_exact_dp_and_accounts_for_cache_work(monkeypatch):
+    group = [Constraint((0, 2*i + 1, 2*i + 2), 1) for i in range(35)]
+    board = Board(1, 71, np.full((1, 71), COVERED, np.int8), 35)
+    monkeypatch.setattr("ms.solver.raw_constraints", lambda *args, **kw: (group, set(range(71)), set()))
+    monkeypatch.setattr("ms.solver.sample_group", lambda *_: pytest.fail("sampled an exact component"))
+    stats, counts, cache = {}, {}, {}
+    Solver(max_nodes=3000).measure(board, stats, mine_counts=counts, component_cache=cache)
+    assert stats["solutions"] == 2**35 and not stats["degraded"]
+    assert counts[(0, 0)] == 0 and list(counts.values())[1:] == [2**34] * 70
+    with pytest.raises(BudgetExceeded):
+        Solver(max_nodes=1510).measure(board, exact_only=True, component_cache=cache)
+    with pytest.raises(BudgetExceeded):
+        count_group_dp(group, board.cols, max_states=10)
+
+
+def test_unreadable_cell_cannot_create_a_false_local_proof():
+    board = Board(1, 3, np.array([[UNREADABLE, 1, COVERED]], np.int8), 1)
+    with pytest.raises(Inconsistent):
+        Solver().decide(board)
+    with pytest.raises(Inconsistent):
+        Solver().measure(board)
+
+
+@pytest.mark.parametrize(("digit", "budget"), [(0, 1), (1, 0)])
+def test_impossible_budget_rejects_a_local_proof(digit, budget):
+    board = Board(1, 2, np.array([[digit, COVERED]], np.int8), budget)
+    with pytest.raises(Inconsistent):
+        Solver().deduce(board)
 
 
 def exact_probabilities(visible, cfg, nb, mines_total):

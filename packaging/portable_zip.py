@@ -8,14 +8,19 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 def main():
+    import argparse
     root = Path(__file__).resolve().parents[1]
-    bundle = root / "dist" / "Mineswift"
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundle",type=Path,default=root/"dist"/"Mineswift")
+    parser.add_argument("--destination",type=Path,default=root/"release")
+    options=parser.parse_args()
+    bundle=options.bundle
     for required in ("Mineswift.exe", "_internal/models/belief_rl.pt", "_internal/models/tile_vision.pt",
-                     "_internal/ms/web_grid.js"):
+                     "_internal/models/belief_counterfactual.pt","_internal/models/tile_chroma.pt","_internal/ms/web_grid.js"):
         if not (bundle / required).is_file():
             raise SystemExit(f"缺少 {required}，请先运行 python -m PyInstaller Mineswift.spec")
-    destination = root / "release"
-    destination.mkdir(exist_ok=True)
+    destination=options.destination
+    destination.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=destination) as temporary:
         archive = Path(temporary) / "Mineswift-Windows-x64.zip"
         with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=6) as out:

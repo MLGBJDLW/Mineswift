@@ -1,0 +1,94 @@
+{
+  "features": [
+    "mine",
+    "density",
+    "zero",
+    "progress_safe",
+    "digit_entropy_safe",
+    "row_edge",
+    "column_edge",
+    "orthogonal_hidden",
+    "diagonal_hidden",
+    "component_size",
+    "component_mine_variance"
+  ],
+  "plans": [
+    {
+      "schema": [
+        "mine",
+        "density",
+        "zero",
+        "progress_safe",
+        "digit_entropy_safe",
+        "row_edge",
+        "column_edge",
+        "orthogonal_hidden",
+        "diagonal_hidden",
+        "component_size",
+        "component_mine_variance"
+      ],
+      "seed": 5000000,
+      "games": 512,
+      "draws": 64,
+      "teacher": "verified"
+    },
+    {
+      "schema": [
+        "mine",
+        "density",
+        "zero",
+        "progress_safe",
+        "digit_entropy_safe",
+        "row_edge",
+        "column_edge",
+        "orthogonal_hidden",
+        "diagonal_hidden",
+        "component_size",
+        "component_mine_variance"
+      ],
+      "seed": 5010000,
+      "games": 512,
+      "draws": 64,
+      "teacher": "7e8aa8937e12507b79afc1cbcd63cef6c27226be3a6706face829e8d0eed5e53"
+    }
+  ],
+  "positions": 416,
+  "safe_branches": 118953,
+  "seed": 5100001,
+  "history": {
+    "residual": {
+      "parameters": 43561,
+      "loss": [
+        0.7003516394358414,
+        0.700057728932454,
+        0.6996919879546533,
+        0.6995435563417581,
+        0.6990990615808047,
+        0.6990695549891546,
+        0.6985864776831406,
+        0.6980359279192411,
+        0.6987811877177312,
+        0.6976536076802474,
+        0.6966517773958353,
+        0.6965921314863058
+      ]
+    },
+    "pointwise": {
+      "parameters": 625,
+      "loss": [
+        0.702069314626547,
+        0.701259223314432,
+        0.7009514134663802,
+        0.700753771341764,
+        0.7006036570438972,
+        0.7004313056285565,
+        0.7004183553732358,
+        0.7002937702032236,
+        0.7002310546544882,
+        0.7001428512426523,
+        0.7001547354918259,
+        0.7000423899063697
+      ]
+    }
+  }
+}

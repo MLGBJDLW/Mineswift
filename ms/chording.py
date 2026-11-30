@@ -66,7 +66,86 @@ def chord_candidates(board: Board):
     return out
 
 
-def plan_actions(board: Board, cells: Iterable[tuple[int, int]]) -> list[Action]:
+def cursor_route(cells, cursor=None, *, first_only=False):
+    """Nearest-neighbor path followed by open-path 2-opt on small batches."""
+    from math import dist
+    remaining = set(cells)
+    if not remaining:
+        return []
+    start = min(remaining) if cursor is None else cursor
+    point, route = start, []
+    while remaining:
+        point = min(remaining,key=lambda c:(dist(point,c),c))
+        route.append(point)
+        if first_only:
+            return route
+        remaining.remove(point)
+    if len(route) <= 64:
+        for _ in range(3):
+            changed = False
+            for i in range(len(route)-1):
+                prev = route[i-1] if i else start
+                for j in range(i+1,len(route)):
+                    nxt = route[j+1] if j+1<len(route) else None
+                    old = dist(prev,route[i]) + (dist(route[j],nxt) if nxt else 0)
+                    new = dist(prev,route[j]) + (dist(route[i],nxt) if nxt else 0)
+                    if new < old - 1e-9:
+                        route[i:j+1]=reversed(route[i:j+1])
+                        changed=True
+            if not changed:
+                break
+    return route
+
+
+def joint_chord(board,physical,safe,flag_cost,chord_cost,cursor=None):
+    """Count each shared flag and each newly opened cell once across the plan."""
+    from itertools import combinations
+    from math import dist
+    safe=set(safe)
+    options=[]
+    for anchor,opens in chord_candidates(board):
+        if board.cells[anchor]<=0 or len(opens)<2 or not safe.intersection(opens):
+            continue
+        if any(physical.cells[p]!=COVERED for p in opens):
+            continue
+        flags=frozenset(p for p in _nbrs(board.rows,board.cols,*anchor)
+                        if board.cells[p]==FLAG and physical.cells[p]==COVERED)
+        options.append((anchor,frozenset(opens),flags))
+    def score(plan):
+        return (len(set().union(*(p[1] for p in plan))) - len(plan)*chord_cost
+                - len(set().union(*(p[2] for p in plan)))*flag_cost)
+    def proximity(o):
+        return (dist(cursor,o[0]) if cursor else 0,o[0])
+    options.sort(key=proximity)
+    best, gain = (), 0.
+    pending = list(options)
+    while pending:
+        cluster = [pending.pop(0)]
+        shared = set(cluster[0][1] | cluster[0][2])
+        for _ in cluster:
+            others = [p for p in pending if shared.intersection(p[1] | p[2])]
+            for p in others:
+                cluster.append(p)
+                shared.update(p[1] | p[2])
+                pending.remove(p)
+        if len(cluster)<=12:
+            plans=(plan for n in range(1,len(cluster)+1) for plan in combinations(cluster,n))
+        else:
+            # Bounded two-anchor lookahead still accounts for a shared prerequisite.
+            plans=(*((p,) for p in cluster),*combinations(cluster,2))
+        for plan in plans:
+            value=score(plan)
+            if value>gain:
+                best,gain=plan,value
+    if not best:
+        return None
+    anchor,opens,missing=min(best,key=lambda p:(len(p[2]),proximity(p)))
+    if missing:
+        return "flag",cursor_route(missing,cursor,first_only=True)[0],()
+    return "chord",anchor,tuple(sorted(opens))
+
+
+def plan_actions(board: Board, cells: Iterable[tuple[int, int]], *, cursor=None) -> list[Action]:
     """Cover `cells` (all proved safe by the solver) with the fewest mouse actions.
 
     Greedy set cover over the legal chords, then one plain click per leftover. Greedy is
@@ -90,5 +169,6 @@ def plan_actions(board: Board, cells: Iterable[tuple[int, int]]) -> list[Action]
         actions.append(Action("chord", cell, gain))
         remaining.difference_update(gain)
 
-    actions.extend(Action("open", cell, (cell,)) for cell in sorted(remaining))
+    start = actions[-1].cell if actions else cursor
+    actions.extend(Action("open", cell, (cell,)) for cell in cursor_route(remaining,start))
     return actions

@@ -1,0 +1,1442 @@
+{
+  "seed": 735901,
+  "source": "https://github.com/platret/caldera-minesweeper/tree/902e5142a2f56f711572deefd4877b2756a26b78",
+  "chrome": "157.0.8103.79",
+  "pixels_and_labels_sha256": "09c1cde3b3b6de81e4152a491cb5092bd9e36bf80ca20dd92d674f7e0d8290bd",
+  "unmarked_cover_probe": {
+    "16": {
+      "covered": 608,
+      "plain_at_10pct": 0,
+      "plain_at_20pct": 0
+    },
+    "24": {
+      "covered": 608,
+      "plain_at_10pct": 0,
+      "plain_at_20pct": 582
+    },
+    "32": {
+      "covered": 608,
+      "plain_at_10pct": 0,
+      "plain_at_20pct": 586
+    }
+  },
+  "before_training": {
+    "weights_sha256": "abd046ef94054239e2bc171a34c9bafc61af939c41d8a506798d67515f57c69e",
+    "boards": 24,
+    "known_grid": {
+      "rejected": 24
+    },
+    "fitted_grid": {
+      "rejected": 24
+    },
+    "digits": {
+      "correct": 777,
+      "wrong": 0,
+      "rejected": 63
+    },
+    "flags": {
+      "correct": 24,
+      "wrong": 0,
+      "rejected": 24
+    },
+    "by_pitch": {
+      "16": {
+        "boards": 8,
+        "known_grid": {
+          "rejected": 8
+        },
+        "fitted_grid": {
+          "rejected": 8
+        },
+        "digits": {
+          "correct": 217,
+          "wrong": 0,
+          "rejected": 63
+        },
+        "flags": {
+          "correct": 4,
+          "wrong": 0,
+          "rejected": 12
+        }
+      },
+      "24": {
+        "boards": 8,
+        "known_grid": {
+          "rejected": 8
+        },
+        "fitted_grid": {
+          "rejected": 8
+        },
+        "digits": {
+          "correct": 280,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flags": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 6
+        }
+      },
+      "32": {
+        "boards": 8,
+        "known_grid": {
+          "rejected": 8
+        },
+        "fitted_grid": {
+          "rejected": 8
+        },
+        "digits": {
+          "correct": 280,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flags": {
+          "correct": 10,
+          "wrong": 0,
+          "rejected": 6
+        }
+      }
+    },
+    "by_skin": {
+      "caldera": {
+        "boards": 6,
+        "known_grid": {
+          "rejected": 6
+        },
+        "fitted_grid": {
+          "rejected": 6
+        },
+        "digits": {
+          "correct": 210,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flags": {
+          "correct": 6,
+          "wrong": 0,
+          "rejected": 6
+        }
+      },
+      "classic": {
+        "boards": 6,
+        "known_grid": {
+          "rejected": 6
+        },
+        "fitted_grid": {
+          "rejected": 6
+        },
+        "digits": {
+          "correct": 209,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "flags": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 10
+        }
+      },
+      "dark": {
+        "boards": 6,
+        "known_grid": {
+          "rejected": 6
+        },
+        "fitted_grid": {
+          "rejected": 6
+        },
+        "digits": {
+          "correct": 167,
+          "wrong": 0,
+          "rejected": 43
+        },
+        "flags": {
+          "correct": 8,
+          "wrong": 0,
+          "rejected": 4
+        }
+      },
+      "slate": {
+        "boards": 6,
+        "known_grid": {
+          "rejected": 6
+        },
+        "fitted_grid": {
+          "rejected": 6
+        },
+        "digits": {
+          "correct": 191,
+          "wrong": 0,
+          "rejected": 19
+        },
+        "flags": {
+          "correct": 8,
+          "wrong": 0,
+          "rejected": 4
+        }
+      }
+    },
+    "by_font": {
+      "Caldera monospace": {
+        "boards": 24,
+        "known_grid": {
+          "rejected": 24
+        },
+        "fitted_grid": {
+          "rejected": 24
+        },
+        "digits": {
+          "correct": 777,
+          "wrong": 0,
+          "rejected": 63
+        },
+        "flags": {
+          "correct": 24,
+          "wrong": 0,
+          "rejected": 24
+        }
+      }
+    },
+    "cases": [
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "caldera",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "caldera",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "caldera",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "dark",
+        "layout_seed": 735901,
+        "correct": 16,
+        "wrong": 0,
+        "rejected": 20,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "dark",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "dark",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "slate",
+        "layout_seed": 735901,
+        "correct": 26,
+        "wrong": 0,
+        "rejected": 10,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "slate",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "slate",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "classic",
+        "layout_seed": 735901,
+        "correct": 35,
+        "wrong": 0,
+        "rejected": 1,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "classic",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "classic",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "caldera",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "caldera",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "caldera",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "dark",
+        "layout_seed": 735902,
+        "correct": 11,
+        "wrong": 0,
+        "rejected": 23,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "dark",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "dark",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "slate",
+        "layout_seed": 735902,
+        "correct": 25,
+        "wrong": 0,
+        "rejected": 9,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "slate",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "slate",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "classic",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "classic",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "classic",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      }
+    ]
+  },
+  "after_training": {
+    "weights_sha256": "7e3ab3d323f43de07f582d8a7a994d8721722ed927efcdcb20cf54935ddbb396",
+    "boards": 24,
+    "known_grid": {
+      "rejected": 24
+    },
+    "fitted_grid": {
+      "rejected": 24
+    },
+    "digits": {
+      "correct": 775,
+      "wrong": 0,
+      "rejected": 65
+    },
+    "flags": {
+      "correct": 24,
+      "wrong": 0,
+      "rejected": 24
+    },
+    "by_pitch": {
+      "16": {
+        "boards": 8,
+        "known_grid": {
+          "rejected": 8
+        },
+        "fitted_grid": {
+          "rejected": 8
+        },
+        "digits": {
+          "correct": 216,
+          "wrong": 0,
+          "rejected": 64
+        },
+        "flags": {
+          "correct": 4,
+          "wrong": 0,
+          "rejected": 12
+        }
+      },
+      "24": {
+        "boards": 8,
+        "known_grid": {
+          "rejected": 8
+        },
+        "fitted_grid": {
+          "rejected": 8
+        },
+        "digits": {
+          "correct": 279,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "flags": {
+          "correct": 8,
+          "wrong": 0,
+          "rejected": 8
+        }
+      },
+      "32": {
+        "boards": 8,
+        "known_grid": {
+          "rejected": 8
+        },
+        "fitted_grid": {
+          "rejected": 8
+        },
+        "digits": {
+          "correct": 280,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flags": {
+          "correct": 12,
+          "wrong": 0,
+          "rejected": 4
+        }
+      }
+    },
+    "by_skin": {
+      "caldera": {
+        "boards": 6,
+        "known_grid": {
+          "rejected": 6
+        },
+        "fitted_grid": {
+          "rejected": 6
+        },
+        "digits": {
+          "correct": 209,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "flags": {
+          "correct": 6,
+          "wrong": 0,
+          "rejected": 6
+        }
+      },
+      "classic": {
+        "boards": 6,
+        "known_grid": {
+          "rejected": 6
+        },
+        "fitted_grid": {
+          "rejected": 6
+        },
+        "digits": {
+          "correct": 208,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "flags": {
+          "correct": 4,
+          "wrong": 0,
+          "rejected": 8
+        }
+      },
+      "dark": {
+        "boards": 6,
+        "known_grid": {
+          "rejected": 6
+        },
+        "fitted_grid": {
+          "rejected": 6
+        },
+        "digits": {
+          "correct": 167,
+          "wrong": 0,
+          "rejected": 43
+        },
+        "flags": {
+          "correct": 7,
+          "wrong": 0,
+          "rejected": 5
+        }
+      },
+      "slate": {
+        "boards": 6,
+        "known_grid": {
+          "rejected": 6
+        },
+        "fitted_grid": {
+          "rejected": 6
+        },
+        "digits": {
+          "correct": 191,
+          "wrong": 0,
+          "rejected": 19
+        },
+        "flags": {
+          "correct": 7,
+          "wrong": 0,
+          "rejected": 5
+        }
+      }
+    },
+    "by_font": {
+      "Caldera monospace": {
+        "boards": 24,
+        "known_grid": {
+          "rejected": 24
+        },
+        "fitted_grid": {
+          "rejected": 24
+        },
+        "digits": {
+          "correct": 775,
+          "wrong": 0,
+          "rejected": 65
+        },
+        "flags": {
+          "correct": 24,
+          "wrong": 0,
+          "rejected": 24
+        }
+      }
+    },
+    "cases": [
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "caldera",
+        "layout_seed": 735901,
+        "correct": 35,
+        "wrong": 0,
+        "rejected": 1,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "caldera",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "caldera",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "dark",
+        "layout_seed": 735901,
+        "correct": 16,
+        "wrong": 0,
+        "rejected": 20,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "dark",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "dark",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "slate",
+        "layout_seed": 735901,
+        "correct": 26,
+        "wrong": 0,
+        "rejected": 10,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "slate",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "slate",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "classic",
+        "layout_seed": 735901,
+        "correct": 35,
+        "wrong": 0,
+        "rejected": 1,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "classic",
+        "layout_seed": 735901,
+        "correct": 35,
+        "wrong": 0,
+        "rejected": 1,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "classic",
+        "layout_seed": 735901,
+        "correct": 36,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "caldera",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "caldera",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "caldera",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "dark",
+        "layout_seed": 735902,
+        "correct": 11,
+        "wrong": 0,
+        "rejected": 23,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "dark",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "dark",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "slate",
+        "layout_seed": 735902,
+        "correct": 25,
+        "wrong": 0,
+        "rejected": 9,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "slate",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "slate",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 16,
+        "skin": "classic",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 2
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 24,
+        "skin": "classic",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 1,
+          "wrong": 0,
+          "rejected": 1
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      },
+      {
+        "font": "Caldera monospace",
+        "pitch": 32,
+        "skin": "classic",
+        "layout_seed": 735902,
+        "correct": 34,
+        "wrong": 0,
+        "rejected": 0,
+        "six": {
+          "correct": 0,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "flag": {
+          "correct": 2,
+          "wrong": 0,
+          "rejected": 0
+        },
+        "board": "rejected",
+        "reason": "cover discovery",
+        "fitted_grid": "rejected"
+      }
+    ]
+  },
+  "paired_known_grid": {
+    "rejected->rejected": 24
+  }
+}

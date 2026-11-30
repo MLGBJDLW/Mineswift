@@ -6,7 +6,7 @@ import numpy as np
 from .engine import Config
 
 
-OPENINGS = ('center', 'random', 'interior', 'near-corner', 'near-corner-3', 'edge')
+OPENINGS = ('center', 'random', 'interior', 'near-corner', 'near-corner-3', 'edge','corner')
 _OPENING_STREAM = 0x4F50454E
 
 
@@ -34,7 +34,7 @@ def first_cell(cfg: Config, seed: int, opening: str) -> int:
         cells = [r * cols + c for r in range(rows) for c in range(cols)
                  if r in (0, rows - 1) or c in (0, cols - 1)]
     else:
-        distance = {'near-corner': 2, 'near-corner-3': 3}.get(opening)
+        distance = {'near-corner': 2, 'near-corner-3': 3,'corner':0}.get(opening)
         rr, cc = ((_near_corner(rows, distance), _near_corner(cols, distance))
                   if distance is not None else (_range_interior(rows), _range_interior(cols)))
         cells = [r * cols + c for r in rr for c in cc]

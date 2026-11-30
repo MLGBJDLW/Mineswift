@@ -16,6 +16,103 @@ OCEAN_ROWS = [
 ]
 
 
+# Manually transcribed board crops from three failed desktop sessions. Keep
+# these captures out of the font bank and compare every cell, including blanks.
+@pytest.mark.parametrize("skin,rows", [
+    ("square-six", ["####1000", "####4210", "###FFF20", "####6F21", "#####222", "#####2##"]),
+    ("blue-flag", ["########"] * 2 + ["###112##", "###201F#", "###20111", "###10000",
+                  "###11100", "#####211"] + ["########"] * 4),
+    ("tinted-bevel", ["########"] * 2 + ["#####211", "#####100", "####1100", "####1000",
+                     "####1000", "####1000", "####2110", "######21"] + ["########"] * 2),
+])
+@pytest.mark.parametrize("scale", [0.75, 1, 1.25])
+def test_failed_desktop_skins(skin, rows, scale):
+    from ms.perception import Calibration
+
+    with Image.open(Path(__file__).with_name("fixtures") / (skin + ".png")) as image:
+        pixels = np.array(image.resize((round(image.width * scale), round(image.height * scale)),
+                                       Image.Resampling.BILINEAR))
+    h, w = pixels.shape[:2]
+    nr, nc = len(rows), len(rows[0])
+    reader = DesktopReader(pixels, (nr, nc), None, 10, classic_colors=True,
+                           calibration=Calibration(nr, nc, 0, 0, w/nc, h/nr))
+    assert visible_rows(reader.decode(pixels, GridLayout((0, 0, w, h), nr, nc)).board) == rows
+
+
+@pytest.mark.parametrize("skin", ["small-serif", "small-seven"])
+def test_small_native_chrome_digits(skin):
+    from ms.perception import Calibration
+
+    with Image.open(Path(__file__).with_name("fixtures") / (skin + ".png")) as image:
+        pixels = np.array(image.convert("RGB"))
+    assert pixels.shape == (160, 160, 3)
+    reader = DesktopReader(pixels, (10, 10), None, 2, calibration=Calibration(10, 10, 0, 0, 16, 16))
+    frame = reader.decode(pixels, GridLayout((0, 0, 160, 160), 10, 10))
+    expected = np.stack([np.roll([-1, *range(9)], r // 2) for r in range(10)])
+    np.testing.assert_array_equal(frame.board.cells, expected)
+
+
+@pytest.mark.parametrize("covered", [None, (0, 2)])
+def test_rounded_keycaps_read_flags_and_reject_occlusion(covered):
+    from ms.board import Unreadable
+
+    folder = Path(__file__).with_name("fixtures")
+    with Image.open(folder / "caldera-clean-16.png") as image:
+        pixels = np.array(image.convert("RGB"))
+    with Image.open(folder / "caldera-occluded-16.png") as image:
+        occluded = np.array(image.convert("RGB"))
+    layout = GridLayout((0, 0, 192, 160), 10, 12)
+    reader = DesktopReader(pixels, (10, 12), covered, 27)
+    current = reader.decode(pixels, layout)
+    assert visible_rows(current.board) == [
+        "01#111211011", "02221#3#212#", "12#112#34#3#", "###20112####", "###21001####",
+        "####2111####", "############", "############", "############", "########F#F#",
+    ]
+    with pytest.raises(Unreadable):
+        reader.decode(occluded, layout, (pixels, current.board.cells))
+    with pytest.raises(Unreadable):
+        DesktopReader(occluded, (10, 12), covered, 27).decode(occluded, layout)
+    faint = pixels.copy()
+    faint[6:10, 40:42] -= 6
+    with pytest.raises(Unreadable):
+        reader.decode(faint, layout, (pixels, current.board.cells))
+
+
+def test_rounded_keycaps_can_bind_before_the_first_reveal():
+    with Image.open(Path(__file__).with_name("fixtures") / "caldera-clean-16.png") as image:
+        playing = np.array(image.convert("RGB"))
+    closed = np.tile(playing[0:16, 32:48], (10, 12, 1))
+    layout = GridLayout((0, 0, 192, 160), 10, 12)
+    reader = DesktopReader(closed, (10, 12), None, 27)
+    first = reader.decode(closed, layout)
+    assert (first.board.cells == -1).all()
+    frame = reader.decode(playing, layout, (closed, first.board.cells))
+    assert visible_rows(frame.board)[-1] == "########F#F#"
+
+
+def test_calibrated_grid_centres_must_be_inside_the_capture():
+    from ms.board import Unreadable
+    from ms.perception import Calibration
+
+    pixels = np.zeros((144, 144, 3), np.uint8)
+    with pytest.raises(Unreadable):
+        DesktopReader(pixels, (9, 9), None, 10, calibration=Calibration(9, 9, 46, 0, 16, 16))
+
+
+@pytest.mark.parametrize("tint", [(0, 15, 60), (0, 60, 10)])
+def test_shared_open_and_covered_colour_uses_the_bevel(tint):
+    from ms.perception import Calibration
+
+    with Image.open(Path(__file__).with_name("fixtures") / "tinted-bevel.png") as image:
+        pixels = np.uint8(np.asarray(image) * .75 + tint)
+    h, w = pixels.shape[:2]
+    reader = DesktopReader(pixels, (12, 8), None, 10, classic_colors=True,
+                           calibration=Calibration(12, 8, 0, 0, w/8, h/12))
+    board = reader.decode(pixels, GridLayout((0, 0, w, h), 12, 8)).board
+    assert visible_rows(board)[3] == "#####100"
+    assert visible_rows(board)[8] == "####2110"
+
+
 @pytest.mark.parametrize("covered", [(0, 0), None])
 @pytest.mark.parametrize("scale", [0.5, 0.75, 1, 1.25])
 def test_resume_flat_coloured_board(covered, scale):

@@ -1,0 +1,46 @@
+{
+  "median_repeats": 5,
+  "kernels": {
+    "contour": {
+      "python_ms": 1.4899999951012433,
+      "native_ms": 0.6341999978758395,
+      "speedup": 2.349416587971904
+    },
+    "64_uniform_rank_tickets": {
+      "python_ms": 2.051900024525821,
+      "native_ms": 1.0525999823585153,
+      "speedup": 1.9493635368758202
+    },
+    "flood_observations": {
+      "python_ms": 5.50130003830418,
+      "native_ms": 0.9546999935992062,
+      "speedup": 5.762333796153441
+    },
+    "build_and_search_495": {
+      "python_ms": 20.77200001804158,
+      "native_ms": 8.318799955304712,
+      "speedup": 2.4969947744440883,
+      "native_zobrist_ms": 8.131599985063076
+    }
+  },
+  "large_endgames": [
+    {
+      "cells": 17,
+      "worlds": 12376,
+      "enumerate_ms": 65.01780002145097,
+      "build_ms": 48.75800001900643,
+      "search_ms": 25.370299990754575,
+      "total_ms": 139.14610003121197,
+      "complete": false
+    },
+    {
+      "cells": 18,
+      "worlds": 43758,
+      "enumerate_ms": 260.3541999706067,
+      "build_ms": 244.0869000274688,
+      "search_ms": 95.9465999621898,
+      "total_ms": 600.3876999602653,
+      "complete": false
+    }
+  ]
+}

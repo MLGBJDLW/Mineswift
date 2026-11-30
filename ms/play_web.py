@@ -15,38 +15,43 @@ from threading import Event
 
 import numpy as np
 
-from .board import Board, COVERED, FLAG, Stuck, Unreadable
-from .chording import chord_candidates
+from .board import Board, COVERED, FLAG, UNREADABLE, Stuck, Unreadable
+from .chording import chord_candidates, joint_chord, cursor_route
+from .rule_prior import declared_opening, generator_move, masked_move, practical_opening
 from .solver import NEIGHBOURS, ORTHOGONAL, Solver, _nbrs, raw_constraints
 from .web_chrome import BoardChanged, ChromeGame, ReadbackError, RestartRound, StopRequested, settled
 from .web_vision import Sprites
 
 ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS = ROOT / "models" / "belief_rl.pt"
-VARIANT_WEIGHTS = ROOT / "models" / "rl_guess.pt"
 
 
-def load_policy(seed, rules="classic", *, review=True):
+def load_policy(seed, rules="classic", *, review=True, strategy="verified", partition_worlds=2048):
     import torch
     from .belief_rl import BeliefActor
     from .belief_search import RolloutActor
     from .verified_search import VerifiedActor
 
     torch.set_num_threads(1)
-    if rules == "orthogonal":
-        from .rl import BoardPolicyNet, RLGuessPolicy
-        net = BoardPolicyNet()
-        net.load_state_dict(torch.load(VARIANT_WEIGHTS, weights_only=True, map_location="cpu")["model"])
-        policy = RLGuessPolicy(seed, net.eval())
-        policy.solver = Solver(seed, max_nodes=None, offsets=ORTHOGONAL)
-        return policy
+    offsets = ORTHOGONAL if rules == "orthogonal" else NEIGHBOURS
     net = BeliefActor()
     net.load_state_dict(torch.load(WEIGHTS, weights_only=True, map_location="cpu")["model"])
-    return (VerifiedActor if review else RolloutActor)(net.eval(), seed)
+    if strategy == "distilled":
+        from .counterfactual import ConditionalActor, DistilledPolicy, FEATURES
+        checkpoint = torch.load(ROOT/"models/belief_counterfactual.pt",weights_only=True,map_location="cpu")
+        if tuple(checkpoint["features"]) != FEATURES:
+            raise ValueError("incompatible conditional model")
+        residual = ConditionalActor()
+        residual.load_state_dict(checkpoint["model"])
+        return DistilledPolicy(net.eval(),residual.eval(),seed,offsets=offsets)
+    if strategy == "partition":
+        from .partition_policy import PartitionActor
+        return PartitionActor(net.eval(),seed,offsets=offsets,partition_worlds=partition_worlds)
+    return (VerifiedActor if review else RolloutActor)(net.eval(), seed, offsets=offsets)
 
 
 def visible_rows(board):
-    symbols = {COVERED: "#", FLAG: "F"}
+    symbols = {COVERED: "#", FLAG: "F", UNREADABLE: "?"}
     return ["".join(symbols.get(int(v), str(v)) for v in row) for row in board.cells]
 
 
@@ -124,29 +129,15 @@ def best_chord(board, physical, safe):
                key=lambda item: len(item[1]), default=None)
 
 
-def economical_chord(board, physical, safe, flag_cost=1.0, chord_cost=1.0):
-    """Compare confirmed input costs in units of one direct reveal."""
-    safe = set(safe)
-    best, score = None, (0, 0)
-    for anchor, opens in chord_candidates(board):
-        if board.cells[anchor] <= 0 or len(opens) < 2 or not safe.intersection(opens):
-            continue
-        if any(physical.cells[p] != COVERED for p in opens):
-            continue
-        missing = [p for p in _nbrs(board.rows, board.cols, *anchor)
-                   if board.cells[p] == FLAG and physical.cells[p] == COVERED]
-        gain = len(opens) - chord_cost - len(missing) * flag_cost
-        if gain > 0 and (gain, -len(missing)) > score:
-            score = (gain, -len(missing))
-            best = ("flag", missing[0], ()) if missing else ("chord", anchor, opens)
-    return best
+def economical_chord(board, physical, safe, flag_cost=1.0, chord_cost=1.0, *, cursor=None):
+    return joint_chord(board,physical,safe,flag_cost,chord_cost,cursor)
 
 
 def explain(board, cell, action, targets, details):
     if action == "opening":
-        return "棋盘还没有数字，均匀随机选择首点。"
+        return details.get("opening_reason","按所选首点规则开局。")
     if action == "guess":
-        if details.get("verified_worlds"):
+        if details.get("verified_worlds") and "optimal_wins" in details:
             return (f"没有确定步。复核了 {details['verified_worlds']} 种相容雷图，"
                     f"选这格后，后续走最优步可以赢其中 {details['optimal_wins']} 盘。")
         worlds = details.get("rollout_worlds", 0)
@@ -172,7 +163,7 @@ def explain(board, cell, action, targets, details):
 
 
 def play(port, policy, frame, seed, emit, *, chords=True, blind=False, hybrid=False,
-         adapt_to_latency=False, read_after=settled, rules="classic"):
+         adapt_to_latency=False, read_after=settled, rules="classic", opening="zero", no_guess=False):
     rng = np.random.default_rng(seed)
     counts = Counter()
     durations = {}
@@ -186,6 +177,10 @@ def play(port, policy, frame, seed, emit, *, chords=True, blind=False, hybrid=Fa
     else:
         limit = 0
     planning_started = time.perf_counter()
+    first, cursor = None, None
+    if opening=="auto":
+        opening=declared_opening(port)
+    offsets = ORTHOGONAL if rules=="orthogonal" else NEIGHBOURS
     for _ in range(limit):
         if frame.status != "playing":
             break
@@ -195,25 +190,46 @@ def play(port, policy, frame, seed, emit, *, chords=True, blind=False, hybrid=Fa
         cells = physical.cells.copy()
         # A flag inherited from the human is an annotation until this solver proves it.
         unproved = physical.flags() & ~trusted
-        remembered = trusted & physical.covered()
+        masked = physical.cells == UNREADABLE
+        partial = bool(masked.any())
+        remembered = trusted & (physical.covered() | masked)
         if np.any(trusted & (physical.cells >= 0)):
             raise Stuck("读盘发现已证实的雷被翻开。")
         cells[unproved] = COVERED
         cells[remembered] = FLAG
         board = Board(physical.rows, physical.cols, cells,
                       physical.mines_left + int(unproved.sum()) - int(remembered.sum()))
-        if not 0 <= board.mines_left <= int(board.covered().sum()):
+        if not partial and not 0 <= board.mines_left <= int(board.covered().sum()):
             raise Stuck("屏幕计数器与记忆中的雷数不一致。")
-        raw_constraints(board, strict=True, offsets=ORTHOGONAL if rules=="orthogonal" else NEIGHBOURS)
-        if np.all(cells == COVERED) and physical.covered().any():
-            cell = divmod(int(rng.choice(np.flatnonzero(physical.covered()))), board.cols)
+        if not partial:
+            raw_constraints(board, strict=True, offsets=offsets)
+        if not partial and np.all(cells == COVERED) and physical.covered().any():
+            cell = practical_opening(physical,opening,rng)
+            first = cell[0]*board.cols+cell[1]
             source, action = "opening", "opening"
-            reason = "uniform random first click"
+            reason = {"zero":"首步保证开空，选择距两条边各三格的近角位置。",
+                      "single":"首步仅保证本格安全，选择角格。","random":"从可点格中均匀随机选择首点。"}[opening]
+            details["opening_reason"] = reason
         else:
-            move = policy.act(board)
+            if partial:
+                total = getattr(getattr(port,"reader",None),"total",None)
+                budgets = (range(board.mines_left,board.mines_left+int(masked.sum())+1) if total is None
+                           else [total-int((cells==FLAG).sum())])
+                move = masked_move(board,offsets=offsets,budgets=budgets,targets=physical.cells==COVERED)
+                if move is None:
+                    raise Unreadable("遮挡外已无对所有相容布局都成立的确定步，请移开遮挡后继续。")
+            elif no_guess:
+                move = Solver(max_nodes=None,offsets=offsets).deduce(board)
+                if move is None:
+                    move = generator_move(board,first,offsets)
+                if move is None:
+                    raise Unreadable("无猜规则下尚未证明下一步安全，已暂停。")
+            else:
+                move = policy.act(board)
             if move.kind not in ("flag", "open", "guess") or not move.cells:
                 raise Stuck("求解器已无落子，但网页仍显示进行中。")
-            cell = move.cells[0]
+            cell = (cursor_route(move.cells,cursor,first_only=True)[0] if move.kind=="open" and cursor is not None
+                    else move.cells[0])
             if not board.covered()[cell]:
                 raise Stuck("策略选择了不可操作的格子。")
             source = "model" if move.kind == "guess" else "solver"
@@ -232,9 +248,9 @@ def play(port, policy, frame, seed, emit, *, chords=True, blind=False, hybrid=Fa
                 continue
             if unproved[cell]:
                 action = "unflag"
-            if rules == "classic" and chords and not blind and move.kind == "open":
+            if not partial and rules == "classic" and chords and not blind and move.kind == "open":
                 if hybrid:
-                    planned = economical_chord(board, physical, move.cells, flag_cost, chord_cost)
+                    planned = economical_chord(board, physical, move.cells, flag_cost, chord_cost, cursor=cursor)
                     if planned:
                         action, cell, targets = planned
                 else:
@@ -248,7 +264,7 @@ def play(port, policy, frame, seed, emit, *, chords=True, blind=False, hybrid=Fa
              targets=[(r+1,c+1) for r,c in targets], clicks=dict(counts),
              memory=[(int(r)+1,int(c)+1) for r,c in zip(*np.nonzero(remembered))],
              explanation=(explain(board, cell, action, targets, details) if rules=="classic" else
-                          {"guess":"四邻域没有确定步，由整盘模型选格。","opening":"均匀随机选择首点。",
+                          {"guess":"四邻域没有确定步，由整盘模型选格。","opening":reason,
                            "unflag":"移除未经证实的旗。","flag":"四邻域约束证明此格是雷。",
                            "open":"四邻域约束证明此格安全。"}[action]), **details)
         button = {"chord": "chord", "flag": "right", "unflag": "right"}.get(action, "left")
@@ -323,7 +339,7 @@ def play(port, policy, frame, seed, emit, *, chords=True, blind=False, hybrid=Fa
             counts["chord_targets"] += len(targets)
         if action == "flag":
             trusted[cell] = True
-        frame = after
+        cursor, frame = cell, after
         emit("observed", status=frame.status, clicks=dict(counts),
              input_to_read_ms=round(elapsed*1000, 1),
              board=visible_rows(frame.board) if frame.board is not None else None)
@@ -341,7 +357,8 @@ class Controls:
         self.panel_hwnd = 0
 
 
-def run_rounds(port, frame, seed, emit, *, controls=None, games=None, chords=True, blind=False, hybrid=False, rules="classic"):
+def run_rounds(port, frame, seed, emit, *, controls=None, games=None, chords=True, blind=False, hybrid=False, rules="classic",
+               opening="zero", no_guess=False, strategy="verified",partition_worlds=2048):
     completed = 0
     number = 0
     while True:
@@ -355,15 +372,15 @@ def run_rounds(port, frame, seed, emit, *, controls=None, games=None, chords=Tru
              mines_left=frame.board.mines_left if rows else None)
         try:
             if frame.status == "playing":
-                policy = load_policy(round_seed) if rules=="classic" else load_policy(round_seed,rules)
-                weights = WEIGHTS if rules=="classic" else VARIANT_WEIGHTS
+                policy = (load_policy(round_seed) if rules=="classic" and strategy=="verified"
+                          else load_policy(round_seed,rules,strategy=strategy,partition_worlds=partition_worlds))
+                weights = ROOT/"models/belief_counterfactual.pt" if strategy=="distilled" else WEIGHTS
                 emit("policy_loaded", policy=policy.name, weights=weights.name,
                      sha256=hashlib.sha256(weights.read_bytes()).hexdigest())
-                use_hybrid = (hybrid and rules == "classic" and not round_blind and chords
-                              and frame.board.cells.shape == (9, 9)
-                              and frame.board.mines_left + int(frame.board.flags().sum()) == 10)
+                use_hybrid = hybrid and rules == "classic" and not round_blind and chords
                 status, counts = play(port, policy, frame, round_seed, emit, chords=chords, blind=round_blind,
-                                      hybrid=use_hybrid, adapt_to_latency=hybrid and rules=="classic", rules=rules)
+                                      hybrid=use_hybrid, adapt_to_latency=hybrid and rules=="classic", rules=rules,
+                                      opening=opening,no_guess=no_guess)
                 completed += 1
                 if games is not None and completed >= games:
                     return
@@ -400,6 +417,14 @@ def main():
                         help="从框内指定格保存本皮肤图块，可重复使用；需要 --inspect --tiles")
     parser.add_argument("--mines", type=int, help="桌面或无计数器的语义网格的总雷数")
     parser.add_argument("--rules", choices=("classic","orthogonal"), default="classic", help="八邻域或上下左右四邻域")
+    parser.add_argument("--opening", choices=("auto","zero","single","random"), default="auto")
+    parser.add_argument("--no-guess",action="store_true",help="游戏保证从首点起可纯逻辑解完")
+    parser.add_argument("--partial",action="store_true",help="遮挡时仅执行可证明的可见确定步")
+    parser.add_argument("--strategy",choices=("verified","partition","distilled"),default="verified")
+    parser.add_argument("--partition-worlds",type=int,choices=range(2,50001),metavar="2..50000",default=2048)
+    parser.add_argument("--counter-selector",help="页面上独立显示剩余雷数的可见元素 CSS 选择器")
+    parser.add_argument("--counter-region",type=int,nargs=4,help="桌面独立数字计数器的左、上、右、下屏幕像素")
+    parser.add_argument("--chroma",action="store_true",help="启用色度辅助图块模型")
     parser.add_argument("--restart-point", type=int, nargs=2, metavar=("X","Y"), help="桌面游戏重开按钮的物理坐标")
     parser.add_argument("--inspect", action="store_true", help="识别当前局面并退出")
     parser.add_argument("--wait", type=float, default=15, metavar="SECONDS", help="等待已打开的扫雷标签")
@@ -408,6 +433,7 @@ def main():
     parser.add_argument("--games", type=int, metavar="N", help="连续完成 N 局后退出")
     parser.add_argument("--no-chord", action="store_true", help="仅使用逐格点击")
     parser.add_argument("--blind", action="store_true", help="盲扫：把确定的雷记在内存中，省去插旗")
+    parser.add_argument("--hybrid",action="store_true",help="联合规划插旗与双键，按节省的操作数落子")
     args = parser.parse_args()
     desktop = args.desktop or args.window is not None or args.region is not None
     if args.window and not args.shape:
@@ -460,6 +486,7 @@ def main():
                             raise Stuck("普通 Chrome 接盘需要 Windows，另可使用 --url。")
                         port = ChromeGame(Sprites.load())
                         port.attach(max(0,args.wait))
+                    port.counter_selector=args.counter_selector
                     emit("capture", source=getattr(port,"name","chrome-canvas"), rules=args.rules)
                     if args.sample_tile:
                         print(f"已向 {args.tiles} 保存 {len(args.sample_tile)} 个图块。")
@@ -472,7 +499,9 @@ def main():
                         return 0
                     port.controls = controls
                     run_rounds(port, frame, seed, emit, controls=controls, games=args.games,
-                               chords=not args.no_chord, blind=args.blind, rules=args.rules)
+                               chords=not args.no_chord, blind=args.blind, hybrid=args.hybrid, rules=args.rules,
+                               opening=args.opening,no_guess=args.no_guess,strategy=args.strategy,
+                               partition_worlds=args.partition_worlds)
                 return 0
             except StopRequested as exc:
                 emit("stopped", reason=str(exc))

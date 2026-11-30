@@ -90,9 +90,121 @@ def test_layout_partitions_match_every_oracle_first_click(board):
     worlds = _worlds(board, hidden, n, 10000)
     tree = WorldPartitions(board, hidden, worlds, 1_000_000)
     for i, cell in enumerate(hidden):
-        assert tree.click(i, tree.all) == oracle[divmod(cell, board.cols)]
+        expected = oracle[divmod(cell, board.cols)]
+        assert tree.click(i, tree.all, expected + 1) == 0
+        assert tree.click(i, tree.all, max(1, expected)) == expected
+        assert tree.click(i, tree.all) == expected
     tree.work = 0
     assert tree.compare(0, range(len(hidden))) is None
+
+
+def test_free_cells_with_equal_mine_risk_have_different_terminal_scores():
+    board = _board([[C] * 6], 2)
+    n, scores = _oracle(board)
+    assert n == 15
+    assert [scores[0, c] for c in range(6)] == [7, 6, 8, 8, 6, 7]
+
+
+def test_sealed_pocket_scores_match_full_game_and_reject_coupled_neighbors():
+    from ms.endgame import sealed_component
+    from ms.world_partitions import WorldPartitions
+    limits = dict(max_cells=40, max_worlds=512, max_nodes=1000)
+    # Left: five candidates, two mines. Right: an independent one-in-two.
+    b = _board([[C, 2, C, F, C, 4, C], [C, C, C, F, F, F, F]], 3)
+    n, oracle = _oracle(b)
+    hidden, worlds = sealed_component(b, (1, 1), **limits)
+    right, other = sealed_component(b, (0, 4), **limits)
+    assert n == len(worlds) * len(other) == 20
+    tree = WorldPartitions(b, hidden, worlds, 10000)
+    independent = WorldPartitions(b, right, other, 10000)
+    other_wins = independent.value(independent.all)
+    for i, cell in enumerate(hidden):
+        assert tree.click(i, tree.all) * other_wins == oracle[divmod(cell, b.cols)]
+    assert sealed_component(_board([[C, 1, C, C]], 1), (0, 0), **limits) is None
+    assert sealed_component(_board([[C, 1, C, 1, C, F, F, C]], 2), (0, 0), **limits) is None
+
+
+def test_public_observations_filter_worlds_after_a_flood_and_flags():
+    from ms.endgame import _worlds
+    from ms.world_partitions import WorldPartitions
+    b = _board([[C] * 6], 2)
+    hidden = tuple(range(6))
+    worlds = _worlds(b, hidden, 15, 1000)
+    tree = WorldPartitions(b, hidden, worlds, 1_000_000)
+    after = _board([[0, 1, F, C, C, Q]], 1)
+    expected = sum(1 << i for i, w in enumerate(worlds) if w & 7 == 4)
+    assert tree.compatible(after) == expected
+    n, scores = _oracle(after)
+    assert expected.bit_count() == n == 3
+    assert tree.value(expected) == max(scores.values())
+    for (r, c), score in scores.items():
+        assert tree.click(c, expected) == score
+    assert tree.compatible(_board([[0, 1, F, C, C, C]], 2)) == 0
+    assert tree.compatible(_board([[0, 1, F, C, C]], 1)) == 0
+    b = _board([[C, 1, C]], 1)
+    tree = WorldPartitions(b, (0, 2), [1, 2], 100)
+    assert tree.compatible(_board([[C, C, C]], 1)) == 0
+    assert tree.compatible(_board([[C, 2, C]], 1)) == 0
+
+
+@pytest.mark.parametrize("shape", [(1, 6), (2, 3)])
+def test_partition_scores_on_every_reachable_two_mine_small_board(shape):
+    from ms.endgame import _worlds
+    from ms.world_partitions import WorldPartitions
+    b = _board(np.full(shape, C), 2)
+    hidden = tuple(range(b.cells.size))
+    worlds = _worlds(b, hidden, 15, 1000)
+    tree = WorldPartitions(b, hidden, worlds, 1_000_000)
+    field = Minefield(Config(*shape, 2, False), np.random.default_rng(0))
+    states = set()
+    for mines in combinations(hidden, 2):
+        field.load(np.isin(hidden, mines))
+        queue = [b.cells.tobytes()]
+        visited = set()
+        while queue:
+            key = queue.pop()
+            if key in visited:
+                continue
+            visited.add(key)
+            states.add(key)
+            before = np.frombuffer(key, dtype=np.int8)
+            for cell in np.flatnonzero((before == C) & ~field.mines):
+                field.visible[:] = before
+                field.won = False
+                field.click(cell)
+                if not field.won:
+                    queue.append(field.visible.tobytes())
+    for key in sorted(states):
+        board = _board(np.frombuffer(key, dtype=np.int8).reshape(shape), 2)
+        n, scores = _oracle(board)
+        feasible = tree.compatible(board)
+        assert feasible.bit_count() == n
+        assert tree.value(feasible) == max(scores.values())
+        for cell, score in scores.items():
+            index = cell[0] * b.cols + cell[1]
+            assert tree.click(index, feasible) == score
+            assert tree.click(index, feasible, score + 1) == 0
+
+
+def test_partition_actor_uses_a_solved_continuation_on_the_next_observation(monkeypatch):
+    pytest.importorskip("torch")
+    from experiments.partition_guesses import PartitionActor
+    from ms.belief_rl import BeliefActor
+    from ms.verified_search import Limits
+    # Exercise the expanded search and its continuation, outside the older review.
+    limits = Limits(worlds=2)
+    monkeypatch.setattr("ms.verified_search.Limits", lambda: limits)
+    actor = PartitionActor(BeliefActor().eval(), 0)
+    actor.world_limit = 0
+    move = actor.act(_board([[C] * 8], 3))
+    board = _board([[C] * 8], 3)
+    board.cells[move.cells[0]] = 1
+    tree = actor.tree
+    count, oracle = _oracle(board)
+    assert tree.compatible(board).bit_count() == count
+    move = actor.act(board)
+    assert actor.tree is tree and actor.reused == actor.cached_choices == 1
+    assert oracle[move.cells[0]] == actor.last_guess["optimal_wins"] == max(oracle.values())
 
 
 def test_can_choose_lower_survival_for_higher_eventual_win_probability():

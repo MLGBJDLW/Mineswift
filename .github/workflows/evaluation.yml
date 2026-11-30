@@ -12,7 +12,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python -m pip install -r requirements-web.txt -c requirements-eval.txt
+      - run: python -m pip install -r requirements-web.txt -c requirements-eval.txt ./native
+      - run: cargo test --locked --manifest-path native/Cargo.toml
       - run: python -m pytest -q
       - name: Verify archived results and replay 11 endgames with the default desktop policy
         run: python -m experiments.verify_release
@@ -34,10 +35,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python -m pip install -r requirements-web.txt -c requirements-eval.txt pyinstaller==6.22.3
-      - run: python -m PyInstaller Mineswift.spec
-      - run: python packaging/portable_zip.py
+      - run: python -m pip install -r requirements-web.txt -c requirements-eval.txt pyinstaller==6.22.3 ./native
+      - run: python packaging/build_windows.py --name deep-upgrade --zip
       - uses: actions/upload-artifact@v4
         with:
           name: Mineswift-Windows-x64
-          path: release/
+          path: release/deep-upgrade/Mineswift-Windows-x64.zip*
+          if-no-files-found: error

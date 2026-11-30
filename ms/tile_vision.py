@@ -14,9 +14,9 @@ MIN_CONFIDENCE = 0.995
 
 
 class TileNet(nn.Sequential):
-    def __init__(self):
+    def __init__(self,channels=1):
         super().__init__(
-            nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(channels, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(32, 48, 3, padding=1), nn.ReLU(),
             nn.Flatten(), nn.Linear(48 * 6 * 6, 64), nn.ReLU(),
@@ -54,10 +54,15 @@ def observe(interior):
         centre = np.median(core, axis=(0, 1))
         if np.max(np.abs(centre - background)) <= 12:
             h, w = core.shape[:2]
-            dx = np.median(core[:, -1] - core[:, 0], axis=0)
-            dy = np.median(core[-1] - core[0], axis=0)
-            plane = (np.linspace(-.5, .5, w, dtype=np.float32)[None, :, None] * dx
-                     + np.linspace(-.5, .5, h, dtype=np.float32)[:, None, None] * dy)
+            if np.all(core == core[0, 0]):
+                return centre, None
+            # Fit all rows and columns. At fractional zoom, quantisation at
+            # either endpoint alone can move a faint gradient by a full level.
+            x = np.arange(w, dtype=np.float32) - (w - 1) / 2
+            y = np.arange(h, dtype=np.float32) - (h - 1) / 2
+            dx = (x @ core.mean(axis=0)) / max(x @ x, 1e-6)
+            dy = (y @ core.mean(axis=1)) / max(y @ y, 1e-6)
+            plane = x[None, :, None] * dx + y[:, None, None] * dy
             residual = core - plane
             if np.ptp(residual, axis=(0, 1)).max() <= 2.5:
                 return centre, None
@@ -67,6 +72,45 @@ def observe(interior):
         return background, np.zeros((SIZE, SIZE), np.uint8)
     ink = np.clip((distance / contrast - 0.12) * (255 / 0.88), 0, 255).astype(np.uint8)
     return background, normalize_symbol(ink)
+
+
+def chroma_symbol(face,reference=None):
+    """Align signed RGB residuals to the exact same character crop as the ink."""
+    rim=np.concatenate((face[0],face[-1],face[1:-1,0],face[1:-1,-1]))
+    bg=np.median(rim,axis=0) if reference is None else reference
+    delta=face.astype(np.float32)-bg
+    magnitude=np.linalg.norm(delta,axis=2)
+    scale=max(12.,float(np.percentile(magnitude,98)))
+    ink=np.clip((magnitude/scale-.12)/.88,0,1).astype(np.float32)
+    out=np.zeros((4,SIZE,SIZE),np.float32)
+    x,y,w,h=cv2.boundingRect(np.uint8(ink>=.25))
+    if w and h:
+        ratio=(SIZE-4)/max(w,h)
+        nw,nh=max(1,round(w*ratio)),max(1,round(h*ratio))
+        channels=np.dstack((ink,np.clip(delta/scale,-1,1)*ink[...,None])).astype(np.float32)
+        crop=cv2.resize(channels[y:y+h,x:x+w],(nw,nh),interpolation=cv2.INTER_AREA)
+        ox,oy=(SIZE-nw)//2,(SIZE-nh)//2
+        out[:,oy:oy+nh,ox:ox+nw]=crop.transpose(2,0,1)
+    return out
+
+
+@lru_cache(maxsize=1)
+def chroma_classifier():
+    model=TileNet(4)
+    model.load_state_dict(torch.load(WEIGHTS.with_name("tile_chroma.pt"),weights_only=True,map_location="cpu"))
+    return model.eval()
+
+
+@torch.inference_mode()
+def corroborate_chroma(symbols,features):
+    """A new read needs the same leading label in both independently scored inputs."""
+    if not symbols:
+        return []
+    ink=torch.from_numpy(np.stack(symbols)).unsqueeze(1).float()/255
+    gray,first=load_classifier()(ink).softmax(1).max(1)
+    conf,second=chroma_classifier()(torch.from_numpy(np.stack(features))).softmax(1).max(1)
+    return [int(i) if i==j and g>=.90 and p>=.9995 and 1<=i<OTHER else OTHER
+            for i,j,g,p in zip(first.tolist(),second.tolist(),gray.tolist(),conf.tolist())]
 
 
 @lru_cache(maxsize=1)

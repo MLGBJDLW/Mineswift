@@ -1,0 +1,499 @@
+{
+  "orthogonal": {
+    "seed": 5840000,
+    "games": 256,
+    "reviews": 8,
+    "outcomes": {
+      "win": 251,
+      "guess": 5
+    }
+  },
+  "fractional": [
+    {
+      "frame": "u00",
+      "zoom": 1.25,
+      "pitch": 20.666666666666668,
+      "fft": null,
+      "known": 114,
+      "wrong": 0
+    },
+    {
+      "frame": "u00",
+      "zoom": 1.5,
+      "pitch": 24.75,
+      "fft": null,
+      "known": 98,
+      "wrong": 0
+    },
+    {
+      "frame": "u01",
+      "zoom": 1.25,
+      "pitch": 30.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u01",
+      "zoom": 1.5,
+      "pitch": 36.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 119,
+      "wrong": 0
+    },
+    {
+      "frame": "u02",
+      "zoom": 1.25,
+      "pitch": 40.666666666666664,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u02",
+      "zoom": 1.5,
+      "pitch": 48.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u03",
+      "zoom": 1.25,
+      "pitch": 20.666666666666668,
+      "fft": null,
+      "known": 114,
+      "wrong": 0
+    },
+    {
+      "frame": "u03",
+      "zoom": 1.5,
+      "pitch": 24.75,
+      "fft": null,
+      "known": 116,
+      "wrong": 0
+    },
+    {
+      "frame": "u04",
+      "zoom": 1.25,
+      "pitch": 30.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u04",
+      "zoom": 1.5,
+      "pitch": 36.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u05",
+      "zoom": 1.25,
+      "pitch": 40.666666666666664,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u05",
+      "zoom": 1.5,
+      "pitch": 48.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u06",
+      "zoom": 1.25,
+      "pitch": 20.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 110,
+      "wrong": 0
+    },
+    {
+      "frame": "u06",
+      "zoom": 1.5,
+      "pitch": 24.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 117,
+      "wrong": 0
+    },
+    {
+      "frame": "u07",
+      "zoom": 1.25,
+      "pitch": 30.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u07",
+      "zoom": 1.5,
+      "pitch": 36.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 119,
+      "wrong": 0
+    },
+    {
+      "frame": "u08",
+      "zoom": 1.25,
+      "pitch": 40.666666666666664,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u08",
+      "zoom": 1.5,
+      "pitch": 48.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u09",
+      "zoom": 1.25,
+      "pitch": 20.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 107,
+      "wrong": 0
+    },
+    {
+      "frame": "u09",
+      "zoom": 1.5,
+      "pitch": 24.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 96,
+      "wrong": 0
+    },
+    {
+      "frame": "u10",
+      "zoom": 1.25,
+      "pitch": 30.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u10",
+      "zoom": 1.5,
+      "pitch": 36.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 119,
+      "wrong": 0
+    },
+    {
+      "frame": "u11",
+      "zoom": 1.25,
+      "pitch": 40.666666666666664,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u11",
+      "zoom": 1.5,
+      "pitch": 48.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 119,
+      "wrong": 0
+    },
+    {
+      "frame": "u12",
+      "zoom": 1.25,
+      "pitch": 20.666666666666668,
+      "fft": null,
+      "known": 115,
+      "wrong": 0
+    },
+    {
+      "frame": "u12",
+      "zoom": 1.5,
+      "pitch": 24.75,
+      "fft": null,
+      "known": 104,
+      "wrong": 0
+    },
+    {
+      "frame": "u13",
+      "zoom": 1.25,
+      "pitch": 30.666666666666668,
+      "fft": null,
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u13",
+      "zoom": 1.5,
+      "pitch": 36.75,
+      "fft": null,
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u14",
+      "zoom": 1.25,
+      "pitch": 40.666666666666664,
+      "fft": null,
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u14",
+      "zoom": 1.5,
+      "pitch": 48.75,
+      "fft": null,
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u15",
+      "zoom": 1.25,
+      "pitch": 20.666666666666668,
+      "fft": null,
+      "known": 118,
+      "wrong": 0
+    },
+    {
+      "frame": "u15",
+      "zoom": 1.5,
+      "pitch": 24.75,
+      "fft": null,
+      "known": 116,
+      "wrong": 0
+    },
+    {
+      "frame": "u16",
+      "zoom": 1.25,
+      "pitch": 30.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u16",
+      "zoom": 1.5,
+      "pitch": 36.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u17",
+      "zoom": 1.25,
+      "pitch": 40.666666666666664,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u17",
+      "zoom": 1.5,
+      "pitch": 48.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u18",
+      "zoom": 1.25,
+      "pitch": 20.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 113,
+      "wrong": 0
+    },
+    {
+      "frame": "u18",
+      "zoom": 1.5,
+      "pitch": 24.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 118,
+      "wrong": 0
+    },
+    {
+      "frame": "u19",
+      "zoom": 1.25,
+      "pitch": 30.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u19",
+      "zoom": 1.5,
+      "pitch": 36.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u20",
+      "zoom": 1.25,
+      "pitch": 40.666666666666664,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u20",
+      "zoom": 1.5,
+      "pitch": 48.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u21",
+      "zoom": 1.25,
+      "pitch": 20.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 110,
+      "wrong": 0
+    },
+    {
+      "frame": "u21",
+      "zoom": 1.5,
+      "pitch": 24.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 100,
+      "wrong": 0
+    },
+    {
+      "frame": "u22",
+      "zoom": 1.25,
+      "pitch": 30.666666666666668,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u22",
+      "zoom": 1.5,
+      "pitch": 36.75,
+      "fft": [
+        10,
+        12
+      ],
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u23",
+      "zoom": 1.25,
+      "pitch": 40.666666666666664,
+      "fft": null,
+      "known": 120,
+      "wrong": 0
+    },
+    {
+      "frame": "u23",
+      "zoom": 1.5,
+      "pitch": 48.75,
+      "fft": null,
+      "known": 120,
+      "wrong": 0
+    }
+  ]
+}

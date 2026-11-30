@@ -113,6 +113,17 @@ def test_layout_limit_is_per_component_not_per_whole_board():
     assert set(_assert_samples(samples, board, 32)) <= _brute_force(board)
 
 
+def test_subset_reduction_makes_uniform_sampling_possible_under_the_cap():
+    # A+B=1 and A+B+C+D=2 become two independent pairs, each with two layouts.
+    board = _board([[1, 2, C], [C, C, C]], 2)
+    expected = _brute_force(board)
+    draws = 1200
+    samples = sample_layouts(board, draws, Random(830), max_component_layouts=2)
+    counts = Counter(_assert_samples(samples, board, draws))
+    assert len(expected) == 4 and counts.keys() == expected
+    assert all(250 <= n <= 350 for n in counts.values())
+
+
 def test_node_limit_is_per_component_and_exhaustion_returns_none():
     one = _board([[C, 1, C, 1, C]], 2)
     # Infer the smallest successful budget through the public API, so the test

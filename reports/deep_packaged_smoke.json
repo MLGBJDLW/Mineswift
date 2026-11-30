@@ -1,0 +1,18 @@
+{
+  "version": "0.3.0",
+  "policies": {
+    "verified": "guess",
+    "partition": "guess",
+    "distilled": "guess"
+  },
+  "vision_channels": [
+    1,
+    4
+  ],
+  "native": true,
+  "zobrist": true,
+  "conditional_review": true,
+  "desktop_window": true,
+  "executable_sha256": "857fd49c450edca1fe7622bbe57030ae3f6742a14e5cdb301a888e5af1b33a0c",
+  "snapshot_sha256": "7c5ce2a5ea47585bc4a05517d4bba2ddfa7587dd52c6875e6dd7afdb9012b8f6"
+}

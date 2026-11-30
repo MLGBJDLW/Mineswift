@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from PIL import Image, ImageTk
 
+from . import __version__
 from .app_session import Session, windows
 from .play_web import Controls
 from .web_monitor import (
@@ -54,7 +55,7 @@ MARKS = {
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("Mineswift")
+        root.title(f"Mineswift v{__version__}")
         root.geometry("590x585")
         root.minsize(330, 340)
         root.configure(bg=BG)
@@ -106,6 +107,17 @@ class App:
         )
         self.rule.current(0)
         self.rule.pack(side="left")
+        settings = ttk.Frame(self.form)
+        settings.pack(fill="x",pady=(4,0))
+        self.opening = ttk.Combobox(settings,values=("自动首点","首步开空","首格安全","随机首点"),state="readonly",width=10)
+        self.opening.current(0)
+        self.opening.pack(side="left")
+        self.strategy = ttk.Combobox(settings,values=("发布策略","精确残局","蒸馏候选"),state="readonly",width=10)
+        self.strategy.current(0)
+        self.strategy.pack(side="left")
+        self.no_guess,self.partial,self.chroma=(tk.BooleanVar(value=False) for _ in range(3))
+        for title,var in (("保证无猜",self.no_guess),("容许局部遮挡",self.partial),("色度辅助",self.chroma)):
+            ttk.Checkbutton(settings,text=title,variable=var).pack(side="left")
         self.colors = tk.BooleanVar(value=True)
         tk.Checkbutton(
             prefs,
@@ -282,6 +294,9 @@ class App:
             shape=shape,
             mines=mines,
             rules=("classic", "orthogonal")[self.rule.current()],
+            opening=("auto","zero","single","random")[self.opening.current()],
+            strategy=("verified","partition","distilled")[self.strategy.current()],
+            no_guess=self.no_guess.get(),partial=self.partial.get(),chroma=self.chroma.get(),
             classic_colors=self.colors.get(),
         )
 

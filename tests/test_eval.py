@@ -3,8 +3,11 @@ from __future__ import annotations
 
 import json
 
-from ms.engine import BEGINNER
+import pytest
+
+from ms.engine import BEGINNER, Config
 from ms.eval import GameResult, POLICIES, main, mcnemar, play_game, summarize
+from ms.solver import Move
 
 
 def test_exact_policy_never_loses_by_logic():
@@ -12,6 +15,15 @@ def test_exact_policy_never_loses_by_logic():
     for seed in range(12):
         res = play_game(seed, POLICIES["exact"](seed=0), BEGINNER)
         assert res.outcome in ("win", "guess"), res
+
+
+@pytest.mark.parametrize(("kind", "cell"), [("open", (3, 0)), ("flag", (4, 2))])
+def test_false_proof_is_a_logic_loss_even_without_a_single_clue_safe_move(kind, cell):
+    class FalseProof:
+        def act(self, board):
+            return Move(kind, (cell,), None, "test")
+
+    assert play_game(0, FalseProof(), Config(5, 5, 5)).outcome == "logic"
 
 
 def test_same_seed_same_game():

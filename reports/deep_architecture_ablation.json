@@ -1,0 +1,23 @@
+{
+  "seed": 5100100,
+  "train_states": 333,
+  "holdout_states": 83,
+  "epochs": 12,
+  "results": {
+    "D2": {
+      "parameters": 43561,
+      "holdout_loss": 0.7027812312884503,
+      "conditional_weighted_win_mae": 0.11620163731276989
+    },
+    "cell_clue": {
+      "parameters": 42909,
+      "holdout_loss": 0.7029564100575735,
+      "conditional_weighted_win_mae": 0.12015874250735863
+    },
+    "pointwise": {
+      "parameters": 625,
+      "holdout_loss": 0.7034332917397281,
+      "conditional_weighted_win_mae": 0.115492420226156
+    }
+  }
+}

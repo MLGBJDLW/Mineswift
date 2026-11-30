@@ -1,0 +1,12 @@
+{
+  "training_seed": 5200100,
+  "browser_seed": 5200101,
+  "validation_seed": 5200102,
+  "epochs": 6,
+  "train": 15816,
+  "browser_symbols": 1416,
+  "heldout": 3600,
+  "top1": 3593,
+  "correct_at_gate": 3217,
+  "wrong_at_gate": 0
+}
