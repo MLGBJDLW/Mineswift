@@ -1,12 +1,12 @@
 # Mineswift
 
-Mineswift 是能接着当前棋盘玩的 Windows 扫雷助手。它从窗口读盘，用数字和剩余雷数证明哪些格子可以开、哪些格子有雷。必须猜时，默认策略用整盘模型选格，并在小残局比较候选格能赢下多少种布局。观察窗会显示落子理由，按 **Esc** 可随时接回鼠标。
+Mineswift 是能接着当前棋盘玩的 Windows 扫雷助手。它从窗口读盘，用数字和剩余雷数证明哪些格子可以开、哪些格子有雷。必须猜时，先由基础模型选格并复核残局。仍无法精确比较时，默认启用的蒸馏模型会估计候选格的整盘赢面。观察窗会显示落子理由，按 **Esc** 可随时接回鼠标。
 
-[下载 v0.3.0 Windows x64 便携包](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.0) · [选择策略和规则](#策略和规则) · [查看专家盘验收](#复现专家盘评测) · [构建当前便携包](#构建-windows-便携包)
+[下载 v0.3.1 Windows x64 便携包](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.1) · [选择策略和规则](#策略和规则) · [查看专家盘验收](#复现专家盘评测) · [构建当前便携包](#构建-windows-便携包)
 
 ## 使用 Mineswift
 
-**从便携包启动。** 在发布页下载 `Mineswift-Windows-x64.zip`，完整解压到空目录，双击其中的 `Mineswift\Mineswift.exe`。Python、模型和运行库随包提供，窗口标题显示版本。需要校验下载内容时，使用同一发布页的 `.zip.sha256` 文件。[v0.3.0 下载](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.0) · [Windows 构建与自检](#构建-windows-便携包)
+**从便携包启动。** 在发布页下载 `Mineswift-Windows-x64.zip`，完整解压到空目录，双击其中的 `Mineswift\Mineswift.exe`。Python、模型和运行库随包提供，窗口标题显示版本。需要校验下载内容时，使用同一发布页的 `.zip.sha256` 文件。[v0.3.1 下载](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.1) · [Windows 构建与自检](#构建-windows-便携包)
 
 **从源码启动。** 在 Windows x64 安装 Python 3.14 后，从仓库根目录打开 PowerShell。以下命令使用同一个虚拟环境，并采用归档评测的数值依赖版本。
 
@@ -24,11 +24,13 @@ py -3.14 -m venv .venv
 
 | 桌面策略 | 命令行 `--strategy` | 何时换格 |
 | --- | --- | --- |
-| **发布策略**（默认） | `verified` | 使用 `belief_rl.pt`。在至多 40 个未开格、3 至 512 种相容布局的小残局中，若能证明另一格在最优续局下赢得更多，就换格。 |
+| **蒸馏模型**（默认） | `distilled` | 先用基础权重 `belief_rl.pt` 选格并复核残局。仍需比较时，用第二轮蒸馏权重 `belief_counterfactual.pt` 评估安全开格后的续局胜率。某候选格的预测整盘赢面比原选格高至少 2.5 个百分点才换格。 |
+| **基线复核** | `verified` | v0.3.0 的默认策略。使用 `belief_rl.pt`。在至多 40 个未开格、3 至 512 种相容布局的小残局中，若能证明另一格在最优续局下赢得更多，就换格。 |
 | **精确残局** | `partition` | 在预算内复用上一步的搜索结果，也能复核封闭区域。命令行可用 `--partition-worlds` 调整整盘布局上限，默认 2,048，可设 2 至 50,000。 |
-| **蒸馏候选** | `distilled` | 在仍需猜测且精确复核未给出终局分数时，用额外的 `belief_counterfactual.pt` 估计安全开格后的续局胜率。预测整盘赢面至少多 2.5 个百分点才换格。 |
 
-- **邻域。** 默认是经典八邻域。游戏若只统计上下左右，选 **上下左右四邻域**（`--rules orthogonal`）。四邻域也使用 `belief_rl.pt`，求解和残局复核按四个方向计算。256 张四邻域初级盘中，默认策略赢 251 盘，5 盘输在猜格，确定步失误和停滞均为 0。[四邻域评测](reports/deep_variants.json)
+桌面、命令行和自动续局共用上述默认值。桌面对局日志位于 `%LOCALAPPDATA%\Mineswift\runs\`，命令行日志位于 `reports/web/`。查看 `policy_loaded` 事件的 `weights` 和 `sha256` 可核对本局加载的模型。[便携包默认模型自检](reports/v0.3.1_windows_smoke.json)
+
+- **邻域。** 默认是经典八邻域。游戏若只统计上下左右，选 **上下左右四邻域**（`--rules orthogonal`）。求解、残局复核和猜格特征都按所选邻域计算。历史评测中，基线复核在 256 张四邻域初级盘中赢 251 盘，5 盘输在猜格，确定步失误和停滞均为 0。[四邻域评测](reports/deep_variants.json)
 - **首点。** 默认 **自动首点** 优先读取游戏公开的首步规则，识别到 Arbiter 窗口时采用单格安全规则，仍未知时随机选格。明确保证首步开空可选 **首步开空**（`zero`，从四个近角位置选一处），只保证首格安全可选 **首格安全**（`single`，选角格），也可选 **随机首点**（`random`）。这些设置只影响新空盘。两种保护规则各测 1,024 盘，本次均未检出显著的固定开局优势。[首点同种子对照](reports/deep_practical_openings.json)
 - **保证无猜。** 只在游戏明确保证从首点起可纯逻辑解完时勾选（`--no-guess`）。中途接管且原首点未知时只做常规推理，找不到可证明的下一步就暂停。
 - **容许局部遮挡。** 勾选后（`--partial`），助手把读不清的格保留为未知，只在可见格上执行对所有相容布局都成立的确定步。证据用尽时提示移开遮挡。**色度辅助**（`--chroma`）可用于陌生配色，灰度和色度两路读数一致且达到各自门槛才补认图块。[视觉与执行验收](reports/deep_upgrade_validation.md#p2-规则视觉与鼠标执行)
@@ -59,7 +61,7 @@ py -3.14 -m venv .venv
 | 开发，4,096 盘 | 2,132 | 2,133 | 1 盘 | 1.000 |
 | 最终验收，16,384 盘 | 8,449（51.57%） | 8,456（51.61%） | 7 盘 | 0.692 |
 
-最终胜率差为 **+0.043 个百分点**，配对 bootstrap 的 95% 区间为 **−0.14 至 +0.23 个百分点**。111 盘仅基线赢，118 盘仅候选赢，双方均为零确定步失误、零停滞。差异未达到预设的 p ≤ 0.01，桌面继续默认使用 **发布策略**。[复现命令](reports/deep_upgrade_validation.md#重放配对专家盘) · [开发逐盘结果](reports/deep_dev_5810000.json) · [最终逐盘结果](reports/deep_test_5900000.json)
+最终胜率差为 **+0.043 个百分点**，配对 bootstrap 的 95% 区间为 **−0.14 至 +0.23 个百分点**。111 盘仅基线赢，118 盘仅候选赢，双方均为零确定步失误、零停滞。差异未达到预设的 p ≤ 0.01，现有对照不足以确认胜率提高。v0.3.1 默认启用这份已评测的蒸馏权重。[复现命令](reports/deep_upgrade_validation.md#重放配对专家盘) · [开发逐盘结果](reports/deep_dev_5810000.json) · [最终逐盘结果](reports/deep_test_5900000.json)
 
 **51.27% → 34.47% 衡量的是同一格的估计雷率。** 在这个小盘例子中，穷举的三种等可能布局只有一种在 B 格有雷，真值始终为 1/3（33.33%）。修复采样权重后，估计值降低，绝对误差从 **17.94** 缩小到 **1.14 个百分点**。上表的整盘胜率另按实际胜局数计算。[采样反例与穷举](reports/p0_upgrade_validation.md#三种布局的单格雷率)
 
@@ -83,13 +85,13 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe packaging/build_windows.py --name deep-upgrade --zip
 ```
 
-构建器从同一份快照编译 Rust 内核、打包 Python 源码与权重，在暂存目录和最终目录分别运行 EXE 自检。可直接启动 `dist/deep-upgrade/Mineswift/Mineswift.exe`。分发文件是 `release/deep-upgrade/Mineswift-Windows-x64.zip` 和同目录的 `.zip.sha256` 校验文件。若旧包曾报 `cannot import name 'partitions' from 'ms.native'`，将本次构建的完整 ZIP 解压到新的空目录，启动其中的 EXE。包内可检查三种策略、两种视觉模型、原生搜索和桌面窗口。[校验 ZIP 与运行 EXE 自检](reports/deep_upgrade_validation.md#windows-便携包自检) · [解压后自检记录](reports/deep_archive_smoke.json)
+构建器从同一份快照编译 Rust 内核、打包 Python 源码与权重，在暂存目录和最终目录分别运行 EXE 自检。可直接启动 `dist/deep-upgrade/Mineswift/Mineswift.exe`，本次构建的记录见 `dist/deep-upgrade/self-test.json`。分发文件是 `release/deep-upgrade/Mineswift-Windows-x64.zip` 和同目录的 `.zip.sha256` 校验文件。若旧包曾报 `cannot import name 'partitions' from 'ms.native'`，将完整 ZIP 解压到新的空目录，启动其中的 EXE。自检会核对桌面默认选项、执行一次蒸馏打分，并检查另外两种策略、两种视觉模型和原生搜索。[校验 ZIP 与运行 EXE 自检](reports/deep_upgrade_validation.md#windows-便携包自检) · [v0.3.1 解压自检](reports/v0.3.1_windows_smoke.json)
 
 ## 程序如何做决定
 
 1. **读盘。** 桌面入口从实际像素定位棋盘、数字和旗子，命令行还提供网页可见格子的适配器。点击前检查窗口、目标格与遮挡，盘面已变化就重新计算。[截图读盘](ms/desktop_grid.py) · [实玩入口](ms/play_web.py)
 2. **求证。** 将数字写成约束，按分量计数，再用剩余雷数合并各分量和自由格的布局数。确定步需要整数证明。后验抽样按相容整盘布局的权重进行。[求解器](ms/solver.py) · [割点分解](ms/decomposition.py) · [后验抽样](ms/posterior.py)
-3. **选格。** 默认模型用当时可见的棋盘提出候选。复核按点击会揭示的数字和开空范围分支，比较各格在最优后续走法下的可赢布局数。精确残局策略还能保存已算出的续步供下一次读盘复用。[默认复核](ms/verified_search.py) · [扩展残局](ms/partition_policy.py) · [蒸馏策略](ms/counterfactual.py)
+3. **选格。** 用当前可见的棋盘提出候选。残局复核按点击会揭示的数字和开空范围分支，比较各格在最优后续走法下的可赢布局数。需要蒸馏模型打分时，用该格的精确存活率乘以预测的安全续局胜率，比较整盘赢面。[基线复核](ms/verified_search.py) · [扩展残局](ms/partition_policy.py) · [蒸馏策略](ms/counterfactual.py)
 
 ## 训练曲线与独立验证胜率
 
@@ -113,7 +115,7 @@ py -3.14 -m venv .venv
 | --- | --- |
 | Git 仓库 · 程序与回归 | `ms/`、`native/`、`packaging/`、`tests/`，包含源码、锁文件、构建脚本和测试棋盘裁图。[Caldera 裁图许可](tests/fixtures/LICENSE-Caldera.txt) |
 | Git 仓库 · 实验与复现 | `experiments/`、`reports/`、`models/` 保存实验入口、逐盘报告和运行或复现使用的权重。两轮可重训的合成标签单独归档。[训练标签](data/counterfactual_training.zip) |
-| GitHub Releases · 下载 | 每个版本附 Windows x64 便携 ZIP 与对应的 SHA-256 校验文件。[v0.3.0 附件](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.0) |
+| GitHub Releases · 下载 | 每个版本附 Windows x64 便携 ZIP 与对应的 SHA-256 校验文件。[v0.3.1 附件](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.1) |
 | 仅本机 | 虚拟环境、Cargo 构建目录、`.nexa/` 临时快照、原始训练轨迹、个人运行日志和 `reports/local/` 试跑结果。`dist/` 和 `release/` 保存本机构建副本。[文件排除规则](.gitignore) |
 
 ## 反馈与授权

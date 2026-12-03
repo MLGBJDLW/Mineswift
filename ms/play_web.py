@@ -24,26 +24,34 @@ from .web_vision import Sprites
 
 ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS = ROOT / "models" / "belief_rl.pt"
+DISTILLED_WEIGHTS = ROOT / "models" / "belief_counterfactual.pt"
+DEFAULT_STRATEGY = "distilled"
+STRATEGY_LABELS = {"distilled": "蒸馏模型", "verified": "基线复核", "partition": "精确残局"}
 
 
-def load_policy(seed, rules="classic", *, review=True, strategy="verified", partition_worlds=2048):
+def load_policy(seed, rules="classic", *, review=True, strategy=None, partition_worlds=2048):
     import torch
     from .belief_rl import BeliefActor
     from .belief_search import RolloutActor
     from .verified_search import VerifiedActor
 
+    if strategy is None:
+        # Historical rollout evaluations request the base actor with review=False.
+        strategy = DEFAULT_STRATEGY if review else "verified"
+    if strategy not in STRATEGY_LABELS:
+        raise ValueError(f"unknown strategy: {strategy}")
     torch.set_num_threads(1)
     offsets = ORTHOGONAL if rules == "orthogonal" else NEIGHBOURS
     net = BeliefActor()
     net.load_state_dict(torch.load(WEIGHTS, weights_only=True, map_location="cpu")["model"])
     if strategy == "distilled":
         from .counterfactual import ConditionalActor, DistilledPolicy, FEATURES
-        checkpoint = torch.load(ROOT/"models/belief_counterfactual.pt",weights_only=True,map_location="cpu")
+        checkpoint = torch.load(DISTILLED_WEIGHTS, weights_only=True, map_location="cpu")
         if tuple(checkpoint["features"]) != FEATURES:
             raise ValueError("incompatible conditional model")
         residual = ConditionalActor()
         residual.load_state_dict(checkpoint["model"])
-        return DistilledPolicy(net.eval(),residual.eval(),seed,offsets=offsets)
+        return DistilledPolicy(net.eval(), residual.eval(), seed, offsets=offsets)
     if strategy == "partition":
         from .partition_policy import PartitionActor
         return PartitionActor(net.eval(),seed,offsets=offsets,partition_worlds=partition_worlds)
@@ -358,7 +366,7 @@ class Controls:
 
 
 def run_rounds(port, frame, seed, emit, *, controls=None, games=None, chords=True, blind=False, hybrid=False, rules="classic",
-               opening="zero", no_guess=False, strategy="verified",partition_worlds=2048):
+               opening="zero", no_guess=False, strategy=DEFAULT_STRATEGY, partition_worlds=2048):
     completed = 0
     number = 0
     while True:
@@ -372,10 +380,9 @@ def run_rounds(port, frame, seed, emit, *, controls=None, games=None, chords=Tru
              mines_left=frame.board.mines_left if rows else None)
         try:
             if frame.status == "playing":
-                policy = (load_policy(round_seed) if rules=="classic" and strategy=="verified"
-                          else load_policy(round_seed,rules,strategy=strategy,partition_worlds=partition_worlds))
-                weights = ROOT/"models/belief_counterfactual.pt" if strategy=="distilled" else WEIGHTS
-                emit("policy_loaded", policy=policy.name, weights=weights.name,
+                policy = load_policy(round_seed, rules, strategy=strategy, partition_worlds=partition_worlds)
+                weights = DISTILLED_WEIGHTS if strategy == "distilled" else WEIGHTS
+                emit("policy_loaded", strategy=strategy, policy=policy.name, weights=weights.name,
                      sha256=hashlib.sha256(weights.read_bytes()).hexdigest())
                 use_hybrid = hybrid and rules == "classic" and not round_blind and chords
                 status, counts = play(port, policy, frame, round_seed, emit, chords=chords, blind=round_blind,
@@ -420,7 +427,8 @@ def main():
     parser.add_argument("--opening", choices=("auto","zero","single","random"), default="auto")
     parser.add_argument("--no-guess",action="store_true",help="游戏保证从首点起可纯逻辑解完")
     parser.add_argument("--partial",action="store_true",help="遮挡时仅执行可证明的可见确定步")
-    parser.add_argument("--strategy",choices=("verified","partition","distilled"),default="verified")
+    parser.add_argument("--strategy", choices=tuple(STRATEGY_LABELS), default=DEFAULT_STRATEGY,
+                        help="猜格策略，默认 %(default)s")
     parser.add_argument("--partition-worlds",type=int,choices=range(2,50001),metavar="2..50000",default=2048)
     parser.add_argument("--counter-selector",help="页面上独立显示剩余雷数的可见元素 CSS 选择器")
     parser.add_argument("--counter-region",type=int,nargs=4,help="桌面独立数字计数器的左、上、右、下屏幕像素")

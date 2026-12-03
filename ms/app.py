@@ -13,7 +13,7 @@ from PIL import Image, ImageTk
 
 from . import __version__
 from .app_session import Session, windows
-from .play_web import Controls
+from .play_web import Controls, DEFAULT_STRATEGY, STRATEGY_LABELS
 from .web_monitor import (
     BG,
     FG,
@@ -112,8 +112,8 @@ class App:
         self.opening = ttk.Combobox(settings,values=("自动首点","首步开空","首格安全","随机首点"),state="readonly",width=10)
         self.opening.current(0)
         self.opening.pack(side="left")
-        self.strategy = ttk.Combobox(settings,values=("发布策略","精确残局","蒸馏候选"),state="readonly",width=10)
-        self.strategy.current(0)
+        self.strategy = ttk.Combobox(settings, values=tuple(STRATEGY_LABELS.values()), state="readonly", width=10)
+        self.strategy.set(STRATEGY_LABELS[DEFAULT_STRATEGY])
         self.strategy.pack(side="left")
         self.no_guess,self.partial,self.chroma=(tk.BooleanVar(value=False) for _ in range(3))
         for title,var in (("保证无猜",self.no_guess),("容许局部遮挡",self.partial),("色度辅助",self.chroma)):
@@ -295,7 +295,7 @@ class App:
             mines=mines,
             rules=("classic", "orthogonal")[self.rule.current()],
             opening=("auto","zero","single","random")[self.opening.current()],
-            strategy=("verified","partition","distilled")[self.strategy.current()],
+            strategy=tuple(STRATEGY_LABELS)[self.strategy.current()],
             no_guess=self.no_guess.get(),partial=self.partial.get(),chroma=self.chroma.get(),
             classic_colors=self.colors.get(),
         )

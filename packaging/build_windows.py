@@ -109,7 +109,7 @@ def main():
         raise
     smoke.update(executable_sha256=digest(target/"Mineswift.exe"),native_sha256=digest(native),
                  snapshot_sha256=hashlib.sha256(json.dumps(manifest,sort_keys=True).encode()).hexdigest())
-    (root/"reports/deep_packaged_smoke.json").write_text(json.dumps(smoke,indent=2),encoding="utf8")
+    (parent / "self-test.json").write_text(json.dumps(smoke, indent=2), encoding="utf8")
     print("Installed and verified",target,flush=True)
     if args.zip:
         subprocess.run([sys.executable,str(root/"packaging/portable_zip.py"),"--bundle",str(target),

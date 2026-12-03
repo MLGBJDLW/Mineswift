@@ -103,6 +103,20 @@ def test_web_midgame_loads_actor_for_a_genuine_guess():
     assert events[0][1]["source"] == "model"
 
 
+def test_default_guess_scores_with_the_conditional_model_and_baselines_stay_selectable():
+    pytest.importorskip("torch")
+    from ms.belief_search import RolloutActor
+    from ms.counterfactual import DistilledPolicy
+    from ms.verified_search import VerifiedActor
+
+    policy = load_policy(13)
+    assert isinstance(policy, DistilledPolicy)
+    board = Board(4, 6, np.full((4, 6), COVERED, np.int8), 6)
+    assert policy.act(board).kind == "guess" and policy.reviews == 1
+    assert type(load_policy(13, strategy="verified")) is VerifiedActor
+    assert type(load_policy(13, review=False)) is RolloutActor
+
+
 def test_random_opening_with_an_existing_flag_skips_the_flag():
     frame = position([[FLAG, COVERED, COVERED]], 0)
 
@@ -389,12 +403,19 @@ def test_session_restarts_terminal_once_and_resets_game_statistics(monkeypatch):
             self.restarts += 1
             return f
     port, logs = Port(), []
-    monkeypatch.setattr(player, "load_policy", lambda seed: type("Policy", (), {"name":"test"})())
+    requests = []
+    def load(seed, rules, *, strategy, partition_worlds):
+        requests.append((seed, rules, strategy, partition_worlds))
+        return type("Policy", (), {"name": "test"})()
+    monkeypatch.setattr(player, "load_policy", load)
     monkeypatch.setattr(player, "play", lambda *a,**kw: ("won", {}))
     run_rounds(port, Frame(f.layout,"lost"), 3, lambda event,**d: logs.append((event,d)),
                controls=Controls(),games=1)
     assert port.restarts == 1
     assert [d["seed"] for e,d in logs if e=="attached"] == [3,4]
+    assert requests == [(4, "classic", "distilled", 2048)]
+    loaded, = [d for e, d in logs if e == "policy_loaded"]
+    assert (loaded["strategy"], loaded["weights"]) == ("distilled", "belief_counterfactual.pt")
 
 
 def test_r_is_edge_triggered_scoped_and_ignores_edit_fields():

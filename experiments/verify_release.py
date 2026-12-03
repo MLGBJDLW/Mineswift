@@ -9,8 +9,9 @@ import numpy as np
 
 from ms.board import Board
 from ms.engine import EXPERT
+from ms.eval import play_game
 from ms.opening import first_cell
-from ms.play_web import ROOT, WEIGHTS, load_policy
+from ms.play_web import DISTILLED_WEIGHTS, ROOT, WEIGHTS, load_policy
 from .release_eval import summary
 
 FROZEN = "505985d5d667df43bc9cd0a6de5475d9fe6108f600167ee30b1a3560a80adcca"
@@ -92,6 +93,29 @@ def verify_default_endgames():
     return len(cases)
 
 
+def verify_default_guesses():
+    archive = json.loads((ROOT / "reports/deep_dev_5810000.json").read_bytes())
+    if sha256(DISTILLED_WEIGHTS.read_bytes()).hexdigest() != archive["model_sha256"]:
+        raise ValueError("default guess checkpoint differs from the evaluated model")
+    rows = archive["boards"][:64]
+    reviews = switches = 0
+    for row in rows:
+        seed = row["seed"]
+        policy = load_policy(seed)
+        game = play_game(seed, policy, EXPERT, opening=archive["opening"])
+        actual = game.outcome, game.moves, game.degraded, policy.reviews, policy.switches_conditional
+        expected = tuple(row[k] for k in ("candidate", "candidate_moves", "candidate_degraded", "reviews", "switches"))
+        if actual != expected:
+            raise ValueError(f"seed {seed}: expected {expected}, got {actual}")
+        reviews += policy.reviews
+        switches += policy.switches_conditional
+    if len(rows) != 64 or switches == 0:
+        raise ValueError("expected 64 archived games with conditional move changes")
+    return len(rows), reviews, switches
+
+
 if __name__ == "__main__":
     print("Combined", json.dumps(verify()))
     print(f"Default desktop policy matched {verify_default_endgames()} archived endgames.")
+    games, reviews, switches = verify_default_guesses()
+    print(f"Default policy matched {games} expert games, {reviews} conditional reviews and {switches} move changes.")

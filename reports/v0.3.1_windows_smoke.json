@@ -1,0 +1,28 @@
+{
+  "zip_sha256": "409d60e30ae64b85c3ea0afe227d2afb5e27620075fc009c1f17a1a0291f2d30",
+  "zip_bytes": 280544780,
+  "executable_sha256": "081dac772ec469c6d3226d83553aaff88a28d268c3230bc2b99a3efd4635096c",
+  "native_sha256": "d406113e1ee74c43b2b805e69fa98ad6ccf646fec56bf7e31b89649230b81382",
+  "rust_packages_with_licenses": 26,
+  "extracted_self_test": {
+    "version": "0.3.1",
+    "policies": {
+      "distilled": "guess",
+      "verified": "guess",
+      "partition": "guess"
+    },
+    "vision_channels": [
+      1,
+      4
+    ],
+    "native": true,
+    "zobrist": true,
+    "conditional_review": true,
+    "desktop_window": true,
+    "default_strategy": "distilled",
+    "default_policy": "belief_counterfactual",
+    "default_weights": "belief_counterfactual.pt",
+    "default_weights_sha256": "22ba3cee481738adb14b5f78818b57e881ffaba6726653879607734c4c8d0bb0",
+    "default_conditional_reviews": 1
+  }
+}

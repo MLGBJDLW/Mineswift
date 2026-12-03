@@ -5,6 +5,7 @@ from dataclasses import asdict
 from functools import partial
 from hashlib import sha256
 import importlib.util
+import inspect
 import json
 from pathlib import Path
 import sys
@@ -31,7 +32,11 @@ def load_revision(root, policy):
     spec.loader.exec_module(package)
     from replay_ms.play_web import load_policy
 
-    make_policy = load_policy
+    # Older snapshots exposed their verified baseline only as the implicit default.
+    if "strategy" in inspect.signature(load_policy).parameters:
+        make_policy = partial(load_policy, strategy="verified")
+    else:
+        make_policy = load_policy
 
 
 def replay(seed):

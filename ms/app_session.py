@@ -15,7 +15,7 @@ from PIL import Image, ImageGrab
 
 from .board import Stuck, Unreadable
 from .desktop_grid import DesktopGame, DesktopReader, locate_lattices, online_face
-from .play_web import run_rounds, visible_rows
+from .play_web import DEFAULT_STRATEGY, run_rounds, visible_rows
 from .perception import Calibration
 from .solver import Inconsistent
 from .web_chrome import ChromeGame, ReadbackError, StopRequested, settled
@@ -376,7 +376,7 @@ class Session:
                                             hybrid=True,
                                             rules=self.spec["rules"],
                                             opening=self.spec.get("opening","zero"),
-                                            strategy=self.spec.get("strategy","verified"),
+                                            strategy=self.spec.get("strategy", DEFAULT_STRATEGY),
                                             no_guess=self.spec.get("no_guess",False),
                                         )
                                     except Exception as exc:

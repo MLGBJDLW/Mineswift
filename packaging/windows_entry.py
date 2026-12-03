@@ -1,4 +1,5 @@
 from pathlib import Path
+from hashlib import sha256
 import json
 import sys
 
@@ -10,21 +11,22 @@ def self_test(path):
     from ms.app import App
     from ms.board import Board
     from ms.native import core
-    from ms.play_web import load_policy
+    from ms.play_web import DEFAULT_STRATEGY, DISTILLED_WEIGHTS, STRATEGY_LABELS, load_policy
     from ms.tile_vision import chroma_classifier, load_classifier
     board=Board(1,5,np.array([[-1,-1,1,-1,-1]],np.int8),2)
     policies={}
-    for name in ("verified","partition","distilled"):
-        policy=load_policy(13,strategy=name)
+    default = load_policy(13)
+    if default.name != "belief_counterfactual":
+        raise RuntimeError(f"unexpected packaged default policy: {default.name}")
+    for name in STRATEGY_LABELS:
+        policy = default if name == DEFAULT_STRATEGY else load_policy(13, strategy=name)
         move=policy.act(board)
         if not move.cells or not board.covered()[move.cells[0]]:
             raise RuntimeError("packaged policy returned an invalid action")
         policies[name]=move.kind
-        if name=="distilled":
-            midgame=Board(4,6,np.full((4,6),-1,np.int8),6)
-            policy.act(midgame)
-            if policy.reviews!=1:
-                raise RuntimeError("packaged conditional scoring did not run")
+    midgame = Board(4, 6, np.full((4, 6), -1, np.int8), 6)
+    if default.act(midgame).kind != "guess" or default.reviews != 1:
+        raise RuntimeError("packaged default did not run conditional scoring")
     recognizers=[int(net[0].in_channels) for net in (load_classifier(),chroma_classifier())]
     if core is None or recognizers!=[1,4]:
         raise RuntimeError("missing packaged native or vision backend")
@@ -35,11 +37,19 @@ def self_test(path):
     root.withdraw()
     app=App(root)
     root.update_idletasks()
+    app.target_box.set("https://example.invalid/")
+    desktop_strategy = app.spec()["strategy"]
     app.close()
     app.thread.join(timeout=2)
     root.destroy()
+    if desktop_strategy != DEFAULT_STRATEGY:
+        raise RuntimeError(f"unexpected desktop default strategy: {desktop_strategy}")
     Path(path).write_text(json.dumps(dict(version=__version__,policies=policies,vision_channels=recognizers,native=True,
-                                         zobrist=True,conditional_review=True,desktop_window=True)),encoding="utf8")
+                                         zobrist=True,conditional_review=True,desktop_window=True,
+                                         default_strategy=desktop_strategy, default_policy=default.name,
+                                         default_weights=DISTILLED_WEIGHTS.name,
+                                         default_weights_sha256=sha256(DISTILLED_WEIGHTS.read_bytes()).hexdigest(),
+                                         default_conditional_reviews=default.reviews)),encoding="utf8")
 
 
 if __name__ == "__main__":
