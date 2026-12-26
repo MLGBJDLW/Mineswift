@@ -1,0 +1,92 @@
+{
+  "build": {
+    "version": "0.5.0",
+    "policies": {
+      "distilled": "guess",
+      "verified": "guess",
+      "partition": "guess",
+      "stage3": "guess",
+      "frontier": "guess",
+      "frontier-fast": "guess"
+    },
+    "vision_channels": [
+      1,
+      4
+    ],
+    "native": true,
+    "zobrist": true,
+    "conditional_review": true,
+    "desktop_window": true,
+    "question_marks": true,
+    "printed_symbols": true,
+    "path_search": true,
+    "stage3_weights_sha256": "be99ebfb572b1e91de7e5c363e49e9b1a56aa3c8924571e9ea1827e57ff6253f",
+    "default_strategy": "frontier",
+    "default_policy": "frontier_search",
+    "default_weights": "frontier.json",
+    "default_weights_sha256": "8788f470594f45cf19470ccdcd21ff8f364f3949b3012ee9b96fb17baf36d55b",
+    "frontier_sha256": "8788f470594f45cf19470ccdcd21ff8f364f3949b3012ee9b96fb17baf36d55b",
+    "shapes_sha256": "54cda6b47649c17ae6b919054cabf832146d90a7790a046117f5b5d70ec54bbe",
+    "neighborhoods": {
+      "orthogonal": 64,
+      "hexagonal": 64,
+      "triangular": 0,
+      "hexagonal-even-r": 64,
+      "hexagonal-odd-q": 64,
+      "hexagonal-even-q": 64,
+      "triangular-down": 0,
+      "triangular-left": 64,
+      "triangular-right": 0
+    },
+    "periodic_neighborhoods": {
+      "classic": 8,
+      "orthogonal": 4,
+      "hexagonal": 6,
+      "triangular": 12,
+      "hexagonal-even-r": 6,
+      "hexagonal-odd-q": 6,
+      "hexagonal-even-q": 6,
+      "triangular-down": 12,
+      "triangular-left": 12,
+      "triangular-right": 12
+    },
+    "extended_endgame_worlds": 65536,
+    "endgame_proof": {
+      "mine_risk": 0.14212548015364918,
+      "min_risk": 0.14212548015364918,
+      "model_checkpoint": "frontier.json",
+      "prior_cell": [
+        4,
+        2
+      ],
+      "prior_wins": 2350,
+      "reviewed_wins": 2443,
+      "compared_worlds": 4686,
+      "refinement": "endgame_optimal",
+      "rollout_worlds": 0,
+      "extra_gain": 93,
+      "extra_search": "optimal",
+      "extra_work": 85644834,
+      "extra_worlds": 4686,
+      "verified_worlds": 4686,
+      "optimal_wins": 2443,
+      "estimated_win": 0.5213401621852326
+    },
+    "linked_review": true,
+    "glyph_sha256": "742a5124f38d722227d71582db50f21f8aac34ddd40520030ac187ffe998d9f2",
+    "polygon_sha256": "24ee6885ed8c54f3220b6687aa972e8e9135f921bc63dd31fb468f671be2a754",
+    "posterior_draws": 384,
+    "legacy_conditional_reviews": 1,
+    "executable_sha256": "f5ff3b2eecc7caca443a882a84b7b173c9ae91e5be20bc96a76795261aec610a",
+    "native_sha256": "4b467548161fac81959fcbf2b739aea0d1992f2609f196e815cf8031aa062c95",
+    "snapshot_sha256": "47b5b84dffb38d7e9fe7c3a96f133d9385afd38a42fd5533a3ea3846445e84fd"
+  },
+  "archive": "Mineswift-Windows-x64.zip",
+  "sha256": "94953709e60eaaaf77c1e8aa321d93b65521e0e166afd8b8ff756f0ec30394a9",
+  "files": 3882,
+  "bytes": 292518275,
+  "content_sha256": "9a42546f8fc83761a865a83eb307beed1b22404b22dc17ab8ac5bae48c53317b",
+  "independently_extracted": true,
+  "all_installed_files_matched": true,
+  "unpacked_test_passed": true
+}

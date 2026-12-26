@@ -2,11 +2,11 @@
 
 Mineswift 是能接着当前棋盘玩的 Windows 扫雷助手。0.5.0 默认使用**深度推演**。它先结合数字和剩余雷数找出确定步。必须猜时，它在同一批相容雷图上试走多个候选，用训练过的网络比较整盘赢面。观察窗显示当前猜格的踩雷率和选点理由，按 **Esc** 可交还鼠标。
 
-[选择策略和规则](#策略和规则) · [查看专家盘验收](#复现专家盘评测) · [读盘和实际输入](reports/v05/vision.md) · [构建当前便携包](#构建-windows-便携包)
+[下载 Windows x64 便携包](https://github.com/MLGBJDLW/Mineswift/releases/download/v0.5.0/Mineswift-Windows-x64.zip) · [版本说明](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.5.0) · [选择策略和规则](#策略和规则) · [专家盘验收](#复现专家盘评测) · [读盘和实际输入](reports/v05/vision.md)
 
 ## 使用 Mineswift
 
-**从便携包启动。** 本机 0.5.0 构建完成后可直接打开 `dist\frontier-v05\Mineswift\Mineswift.exe`。在另一台电脑上使用时，复制 `release\frontier-v05\Mineswift-Windows-x64.zip`，完整解压到空目录，双击其中的 `Mineswift\Mineswift.exe`。Python、模型和运行库随包提供，窗口标题显示版本。同目录的 `.zip.sha256` 可用于校验。[历史版本 0.3.1](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.1) · [Windows 构建与自检](#构建-windows-便携包)
+**从便携包启动。** 将 [v0.5.0 的 ZIP](https://github.com/MLGBJDLW/Mineswift/releases/download/v0.5.0/Mineswift-Windows-x64.zip) 完整解压到空目录，双击 `Mineswift\Mineswift.exe`。保留同目录的 `_internal` 目录，里面有 Python、模型和运行库。窗口标题应显示 0.5.0。使用网址直连时还需安装 Chrome。本机已构建过的项目可直接打开 `dist\frontier-v05\Mineswift\Mineswift.exe`。[SHA-256 校验文件](https://github.com/MLGBJDLW/Mineswift/releases/download/v0.5.0/Mineswift-Windows-x64.zip.sha256) · [解压自检记录](reports/v05/windows.json) · [从源码构建](#构建-windows-便携包)
 
 **从源码启动。** 在 Windows x64 安装 Python 3.14、Rust 和与工具链匹配的链接器后，从仓库根目录打开 PowerShell。最后的 `./native` 会编译推演内核。源码方式若只安装 Python 依赖，程序可运行后备策略，无法复现本轮模型成绩。
 
@@ -161,7 +161,7 @@ py -3.14 -m venv .venv
 | --- | --- |
 | Git 仓库 · 程序与回归 | `ms/`、`native/`、`packaging/`、`tests/`，包含源码、锁文件、构建脚本和测试棋盘裁图。[Caldera 裁图许可](tests/fixtures/LICENSE-Caldera.txt) |
 | Git 仓库 · 实验与复现 | `experiments/`、`reports/`、`models/` 保存实验入口、逐盘报告和权重。反事实训练数据可从归档重训。[前两轮标签](data/counterfactual_training.zip) · [第三轮标签](data/stage3_training.zip) |
-| GitHub Releases · 下载 | 每个版本附 Windows x64 便携 ZIP 与对应的 SHA-256 校验文件。[v0.3.1 附件](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.1) |
+| GitHub Releases · 下载 | 每个版本附 Windows x64 便携 ZIP 与对应的 SHA-256 校验文件。[v0.5.0 附件](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.5.0) · [历史 v0.3.1](https://github.com/MLGBJDLW/Mineswift/releases/tag/v0.3.1) |
 | 仅本机 | 虚拟环境、Cargo 构建目录、`.nexa/` 临时快照、原始训练轨迹、个人运行日志和 `reports/local/` 试跑结果。`dist/` 和 `release/` 保存本机构建副本。[文件排除规则](.gitignore) |
 
 ## 反馈与授权
