@@ -17,7 +17,7 @@ def digest(path):
 
 def check_app(bundle,report):
     result=subprocess.run([bundle/"Mineswift.exe","--self-test",report],cwd=bundle,
-                          creationflags=subprocess.CREATE_NO_WINDOW,timeout=120)
+                          creationflags=subprocess.CREATE_NO_WINDOW,timeout=300)
     if result.returncode or not report.is_file():
         detail=report.read_text(encoding="utf8") if report.is_file() else "no self-test report"
         raise RuntimeError(f"Packaged executable failed ({result.returncode}): {detail}")
@@ -54,7 +54,7 @@ def build_native(stage, root, env):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--name",default="deep-upgrade")
+    parser.add_argument("--name",default="frontier-v05")
     parser.add_argument("--zip",action="store_true")
     args=parser.parse_args()
     if Path(args.name).name!=args.name or args.name in ("",".",".."):
@@ -65,7 +65,9 @@ def main():
     stage=Path(mkdtemp(prefix="windows-snapshot-",dir=cache)).resolve()
     inputs=[root/"Mineswift.spec",root/"packaging/windows_entry.py",*sorted((root/"ms").glob("*.py")),
             root/"ms/web_grid.js",*[root/"models"/name for name in
-                ("belief_rl.pt","belief_counterfactual.pt","tile_vision.pt","tile_chroma.pt")],
+                ("belief_rl.pt","belief_counterfactual.pt","tile_vision.pt","tile_chroma.pt","tile_question.pt",
+                 "tile_printed.pt","belief_stage3.pt","tile_expert.pt","tile_polygon.pt",
+                 "frontier.json","frontier_shapes.json")],
             *[root/"native"/name for name in ("Cargo.toml","Cargo.lock","pyproject.toml")],
             *sorted((root/"native/src").rglob("*.rs"))]
     for path in inputs:
@@ -88,7 +90,11 @@ def main():
     staged=(stage/"dist/Mineswift").resolve()
     if digest(staged / "_internal" / native.relative_to(stage)) != digest(native):
         raise RuntimeError("the packaged native library differs from the snapshot build")
-    check_app(staged,stage/"staged-check.json")
+    staged_result=check_app(staged,stage/"staged-check.json")
+    for field,name in (("frontier_sha256","frontier.json"),("shapes_sha256","frontier_shapes.json"),
+                       ("polygon_sha256","tile_polygon.pt"),("glyph_sha256","tile_expert.pt")):
+        if staged_result[field] != manifest[str(Path("models")/name)]:
+            raise RuntimeError(f"packaged checkpoint differs from source snapshot: {name}")
     parent=(root/"dist"/args.name).resolve()
     parent.mkdir(parents=True,exist_ok=True)
     target=(parent/"Mineswift").resolve()
@@ -101,6 +107,8 @@ def main():
     try:
         staged.rename(target)
         smoke=check_app(target,stage/"installed-check.json")
+        if staged_result!=smoke:
+            raise RuntimeError("self-test differs after installing the app")
     except BaseException:
         if target.exists():
             target.rename(stage/"failed-installation")

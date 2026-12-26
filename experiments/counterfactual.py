@@ -53,7 +53,7 @@ def worker():
 
 
 @torch.inference_mode()
-def training_state(seed, teacher, draws):
+def training_state(seed, teacher, draws, *, native_continuations=False):
     policy = policy_for(teacher, seed)
     field = Minefield(EXPERT, np.random.default_rng(seed * 1_000_003 + 7))
     field.click(first_cell(EXPERT, seed, "random"))
@@ -91,6 +91,11 @@ def training_state(seed, teacher, draws):
     scores = frozen_actor()(*batch_inputs([policy.current]))[0].numpy()
     first = int(np.ravel_multi_index(move.cells[0], board.cells.shape))
     choices = slate(obs, scores, first)
+    if native_continuations:
+        from ms.native import core
+        good, safe = core.terminal_labels(board.rows, board.cols, EXPERT.mines, board.cells.tobytes(),
+                                          np.asarray(layouts, dtype=np.uint8).tobytes(), choices)
+        return dict(seed=seed, cells=board.cells, planes=obs.planes, choices=choices, wins=good, safe=safe)
     good, safe = np.zeros(len(choices), np.int32), np.zeros(len(choices), np.int32)
     moves = {}
 

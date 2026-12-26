@@ -145,7 +145,8 @@ def joint_chord(board,physical,safe,flag_cost,chord_cost,cursor=None):
     return "chord",anchor,tuple(sorted(opens))
 
 
-def plan_actions(board: Board, cells: Iterable[tuple[int, int]], *, cursor=None) -> list[Action]:
+def plan_actions(board: Board, cells: Iterable[tuple[int, int]], *, cursor=None,
+                 physical: Board | None = None, chords=True) -> list[Action]:
     """Cover `cells` (all proved safe by the solver) with the fewest mouse actions.
 
     Greedy set cover over the legal chords, then one plain click per leftover. Greedy is
@@ -153,9 +154,19 @@ def plan_actions(board: Board, cells: Iterable[tuple[int, int]], *, cursor=None)
     costs extra clicks, never correctness - every action opens a subset of `cells`.
     """
     target = {(int(r), int(c)) for r, c in cells}
+    if physical is not None:
+        target = {p for p in target if physical.cells[p] in (COVERED,QUESTION) and board.cells[p] in (COVERED,QUESTION)}
     remaining = set(target)
     actions: list[Action] = []
-    candidates = chord_candidates(board)
+    physical = board if physical is None else physical
+    candidates = []
+    for anchor, opens in chord_candidates(board) if chords else ():
+        if board.cells[anchor] <= 0 or not target.issuperset(opens):
+            continue
+        # A remembered mine may still be covered, and a human flag may be wrong.
+        # A real chord uses every physical neighbour of the anchor.
+        if all(board.cells[p] == physical.cells[p] for p in _nbrs(board.rows, board.cols, *anchor)):
+            candidates.append((anchor, opens))
 
     while True:
         best: tuple[tuple[int, int], tuple[tuple[int, int], ...]] | None = None

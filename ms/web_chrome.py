@@ -3,14 +3,17 @@ from __future__ import annotations
 
 import ctypes
 import time
+from collections import deque
 from contextlib import contextmanager
+from math import ceil
 from urllib.parse import urlsplit
 
-from PIL import ImageGrab
+from PIL import Image
 
 from .board import Stuck, Unreadable
 from .executor import WindowsMouse, _window_at
-from .web_vision import Layout, decode
+from .screen_capture import RegionCapture, check_clear_region
+from .web_vision import Layout, pixel_wave_check, read_canvas
 
 
 class RestartRound(Exception):
@@ -28,13 +31,31 @@ class ReadbackError(Stuck):
 class BoardChanged(Stuck):
     """A pre-input check saw a new board. No input has been sent."""
 
+
+class InputTiming:
+    """Learn the delay from dispatch to the first sighting of a confirmed frame."""
+    def __init__(self):
+        self.samples = deque(maxlen=16)
+
+    def intervals(self):
+        if not self.samples:
+            return .006, .018
+        p90 = sorted(self.samples)[ceil(.9 * len(self.samples)) - 1]
+        return max(.003, min(.045, p90 / 2)), max(.006, min(.045, p90))
+
+
 class ChromeGame:
+    verify_readings = True
+    defer_digits = False
+
     def __init__(self, sprites):
         self.mouse = WindowsMouse()
         from comtypes.client import CreateObject, GetModule
         self.u = GetModule("UIAutomationCore.dll")
         self.ui = CreateObject(self.u.CUIAutomation, interface=self.u.IUIAutomation)
         self.sprites = sprites
+        self.capture = RegionCapture()
+        self.timing = InputTiming()
         self.hwnd = 0
         self.controls = None
         self.restarting = False
@@ -193,13 +214,22 @@ class ChromeGame:
         return Layout(*boxes)
 
     def read(self):
+        self.failed_grid = None
         layout = self.layout()
-        image = ImageGrab.grab(bbox=layout.bounds(), all_screens=True)
-        return decode(image, layout, self.sprites)
+        check_clear_region(self.mouse.user32, self.hwnd, layout.bounds())
+        self.last_pixels = self.capture.grab(layout.bounds())
+        return read_canvas(self, Image.fromarray(self.last_pixels), layout, self.sprites,
+                           allow_deferred=self.defer_digits)
+
+    def close(self):
+        self.capture.close()
 
     def _click_node(self, frame, point, button, node):
         if not self.read().matches(frame):
             raise BoardChanged("决定落子后棋盘发生了变化。")
+        self._press_node(frame, point, button, node)
+
+    def _press_node(self, frame, point, button, node, check=None):
         x, y = point
         if _window_at(self.mouse.user32, x, y) != self.hwnd:
             raise Stuck("落点被其他窗口遮挡。")
@@ -208,9 +238,15 @@ class ChromeGame:
         if not self.ui.CompareElements(hit, node):
             raise Stuck("落点处的网页元素已改变。")
         self.mouse.move(x, y)
-        self.guard()
         if self.mouse.cursor() != (x, y) or self.layout() != frame.layout:
             raise Stuck("落点坐标改变。")
+        if check is not None:
+            if not check():
+                return False
+            self.guard()
+        if (self.mouse.cursor() != (x, y) or _window_at(self.mouse.user32, x, y) != self.hwnd
+                or not self.ui.CompareElements(self.ui.ElementFromPoint(pt), node)):
+            raise Stuck("落点被遮挡或已改变。")
         with self.mouse.grabbed():
             if button == "chord":
                 self.mouse.pressed_together(("left", "right"))
@@ -218,9 +254,28 @@ class ChromeGame:
             else:
                 self.mouse.press(button)
                 self.mouse.release(button)
+        return True
 
     def click(self, frame, cell, button):
         self._click_node(frame, frame.layout.center(cell), button, self.nodes[0])
+
+    @contextmanager
+    def open_wave(self, before, witness, targets):
+        if not self.read().matches(before):
+            raise BoardChanged("批次开始前棋盘发生了变化。")
+        bounds = before.layout.bounds()
+        check = pixel_wave_check(before, self.last_pixels, bounds, self.capture.grab, witness)
+        pointer = self.mouse.cursor()
+        def dispatch(action):
+            nonlocal pointer
+            self.guard()
+            if self.mouse.cursor() != pointer:
+                raise StopRequested("检测到鼠标移动，已交还控制。")
+            check_clear_region(self.mouse.user32, self.hwnd, bounds)
+            pointer = before.layout.center(action.cell)
+            button = "chord" if action.kind == "chord" else "left"
+            return self._press_node(before, pointer, button, self.nodes[0], lambda: check(action))
+        yield dispatch
 
     def restart(self):
         self.restarting = True
@@ -258,21 +313,45 @@ def settled(port, before=None, timeout=3, *, allow_unchanged=False, validate=Non
             unchanged_timeout=None):
     """Require two matching frames, and after an input require a visible change."""
     started = time.monotonic()
+    timing = getattr(port, "timing", None)
+    poll, gap = timing.intervals() if timing is not None else (.045, .018)
+    first_seen = started
     deadline = started + timeout
     last = None
     unchanged = False
     clean = True
     detail = "连续两帧未能确认同一局面"
-    while time.monotonic() < deadline:
+    reads = 0
+    # A full scroll-and-stitch or a cold image decoder can use the entire
+    # polling budget on its first valid frame. Allow its one confirmation.
+    while time.monotonic() < deadline or (reads == 1 and last is not None):
+        reads += 1
+        if timing is not None:
+            read_started = time.monotonic()
         try:
             current = port.read()
-            if before is not None and not current.matches(before):
+            stale = before is not None and current.matches(before)
+            if before is not None and not stale:
                 clean = False
             unchanged = False
             if last is not None and current.matches(last):
-                if before is None or not current.matches(before):
+                if not stale:
                     if validate is not None:
                         validate(current)
+                    if current.board is not None and getattr(port, "verify_readings", False):
+                        from .symbol_constraints import ReadingCheck
+                        offsets = getattr(getattr(port, "reader", None), "offsets", None)
+                        if offsets is None:
+                            from .wrapping import board_offsets
+
+                            offsets = board_offsets(getattr(port, "rules", "classic"),
+                                                    *current.board.cells.shape, getattr(port,"wrapped",False))
+                        checker = getattr(port, "reading_check", None)
+                        if checker is None or checker.solver.offsets != offsets:
+                            checker = port.reading_check = ReadingCheck(offsets)
+                        checker.verify(current.board)
+                    if timing is not None and before is not None:
+                        timing.samples.append(first_seen - started)
                     return current
                 unchanged = True
                 # A first chord is optional. End its probe early only if every
@@ -280,13 +359,19 @@ def settled(port, before=None, timeout=3, *, allow_unchanged=False, validate=Non
                 if (clean and allow_unchanged and unchanged_timeout is not None
                         and time.monotonic() - started >= unchanged_timeout):
                     return current
+            elif timing is not None:
+                first_seen = time.monotonic()
             last = current
         except Unreadable as exc:
             clean = False
-            detail, last, unchanged = str(exc), None, False
-        # Look for the next rendered frame promptly. Keep the longer polling
-        # interval for repeated stale frames and unreadable animations.
-        time.sleep(.045 if unchanged or last is None else .018)
+            detail, last, unchanged, stale = str(exc), None, False, False
+        waiting = stale if timing is not None else unchanged
+        interval = poll if waiting or last is None else gap
+        if timing is not None:
+            # Screen capture and decoding already occupy part of the sampling
+            # interval. Keep a real gap even when a full read exceeds it.
+            interval = max(.003, interval - (time.monotonic() - read_started))
+        time.sleep(interval)
     if not clean and hasattr(port, "covered_terminal"):
         terminal = port.covered_terminal()
         if terminal is not None:

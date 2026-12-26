@@ -1,0 +1,132 @@
+{
+  "gray_c": {
+    "counts": {
+      "visible": 2672,
+      "cells": 2880,
+      "wrong_visible": 0,
+      "partial": 24,
+      "full": 0,
+      "boards_with_proof": 24,
+      "proved_cells": 240,
+      "incorrect_proofs": 0,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "gray_u": {
+    "counts": {
+      "visible": 2880,
+      "cells": 2880,
+      "wrong_visible": 0,
+      "partial": 0,
+      "full": 24,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "gray_s": {
+    "counts": {
+      "visible": 15122,
+      "cells": 15240,
+      "wrong_visible": 0,
+      "partial": 10,
+      "full": 117,
+      "boards_with_proof": 9,
+      "proved_cells": 55,
+      "incorrect_proofs": 0,
+      "frames": 128,
+      "rejected": 1
+    },
+    "errors": {}
+  },
+  "gray_m": {
+    "counts": {
+      "visible": 1944,
+      "cells": 1944,
+      "wrong_visible": 0,
+      "partial": 0,
+      "full": 24,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "gray_b": {
+    "counts": {
+      "visible": 968,
+      "cells": 972,
+      "wrong_visible": 0,
+      "partial": 2,
+      "full": 10,
+      "frames": 12,
+      "boards_with_proof": 2,
+      "proved_cells": 19,
+      "incorrect_proofs": 0
+    },
+    "errors": {}
+  },
+  "chroma_c": {
+    "counts": {
+      "visible": 2672,
+      "cells": 2880,
+      "wrong_visible": 0,
+      "partial": 24,
+      "full": 0,
+      "boards_with_proof": 24,
+      "proved_cells": 240,
+      "incorrect_proofs": 0,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "chroma_u": {
+    "counts": {
+      "visible": 2880,
+      "cells": 2880,
+      "wrong_visible": 0,
+      "partial": 0,
+      "full": 24,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "chroma_s": {
+    "counts": {
+      "visible": 15122,
+      "cells": 15240,
+      "wrong_visible": 0,
+      "partial": 10,
+      "full": 117,
+      "boards_with_proof": 9,
+      "proved_cells": 55,
+      "incorrect_proofs": 0,
+      "frames": 128,
+      "rejected": 1
+    },
+    "errors": {}
+  },
+  "chroma_m": {
+    "counts": {
+      "visible": 1944,
+      "cells": 1944,
+      "wrong_visible": 0,
+      "partial": 0,
+      "full": 24,
+      "frames": 24
+    },
+    "errors": {}
+  },
+  "chroma_b": {
+    "counts": {
+      "visible": 968,
+      "cells": 972,
+      "wrong_visible": 0,
+      "partial": 2,
+      "full": 10,
+      "frames": 12,
+      "boards_with_proof": 2,
+      "proved_cells": 19,
+      "incorrect_proofs": 0
+    },
+    "errors": {}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "kind": "development",
+  "games": 6144,
+  "sha256": "9c04360f82a11bb2309224cdea7b381c24571ee9fea038d39634927d539dbbf4",
+  "ledger": "application-pilot.csv.gz",
+  "expert": "8788f470594f45cf19470ccdcd21ff8f364f3949b3012ee9b96fb17baf36d55b",
+  "shapes": "54cda6b47649c17ae6b919054cabf832146d90a7790a046117f5b5d70ec54bbe"
+}

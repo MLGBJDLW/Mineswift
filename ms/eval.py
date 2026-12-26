@@ -17,18 +17,22 @@ import json
 import math
 import time
 from dataclasses import asdict, dataclass, field
+from functools import partial
 from typing import Iterable
 
 import numpy as np
 
 from .board import Board
 from .engine import BEGINNER, EXPERT, INTERMEDIATE, Config, Minefield
+from .frontier import FrontierPolicy
 from .opening import OPENINGS, first_cell
 from .policy import (DeadGuessPolicy, DeepEndgamePolicy, EndgamePolicy, ExactSolverPolicy,
                      LearnedGuessPolicy, LookaheadPolicy, MidgamePolicy, MinProbPolicy, RolloutPolicy)
 from .solver import certain_moves, Inconsistent, raw_constraints
 
 POLICIES = {
+    "frontier": FrontierPolicy,
+    "frontier-fast": partial(FrontierPolicy,deep=False),
     "exact": ExactSolverPolicy,
     "lookahead": LookaheadPolicy,
     "endgame": EndgamePolicy,

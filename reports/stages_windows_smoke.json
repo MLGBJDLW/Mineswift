@@ -1,0 +1,34 @@
+{
+  "zip_sha256": "075fa90765298dcde7dabcba05dcde8b52f52f3a5e4685f96fae13fd4447384d",
+  "zip_bytes": 282807146,
+  "snapshot_sha256": "9762cf958aec56d185ad8d3435d39d54c38ea10eeb28269fccbe3848b1d2ec3a",
+  "executable_sha256": "2bc3e215112dbf7345c631f88350149f93fc3dae656ca737e4652f6311284f64",
+  "native_sha256": "13864a886096b1816cbd6af4a7d3939cae3b8e245a70d994574215dd0b04b75a",
+  "staged_installed_and_extracted_match": true,
+  "extracted_self_test": {
+    "version": "0.4.0.dev0",
+    "policies": {
+      "distilled": "guess",
+      "verified": "guess",
+      "partition": "guess",
+      "stage3": "guess"
+    },
+    "vision_channels": [
+      1,
+      4
+    ],
+    "native": true,
+    "zobrist": true,
+    "conditional_review": true,
+    "desktop_window": true,
+    "question_marks": true,
+    "printed_symbols": true,
+    "path_search": true,
+    "stage3_weights_sha256": "be99ebfb572b1e91de7e5c363e49e9b1a56aa3c8924571e9ea1827e57ff6253f",
+    "default_strategy": "distilled",
+    "default_policy": "belief_counterfactual",
+    "default_weights": "belief_counterfactual.pt",
+    "default_weights_sha256": "22ba3cee481738adb14b5f78818b57e881ffaba6726653879607734c4c8d0bb0",
+    "default_conditional_reviews": 1
+  }
+}

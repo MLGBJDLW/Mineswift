@@ -1,0 +1,91 @@
+{
+  "signature": {
+    "baseline": "7cbc831b783c83c47e62a089e432cd35791cba47eb9a1a1754a9311709d4feed",
+    "candidate": "1dd33ff71eedc63b072d49a12477e1045c5bd9f6aa265fee2a143b75be610449",
+    "reference_conditional": "22ba3cee481738adb14b5f78818b57e881ffaba6726653879607734c4c8d0bb0",
+    "model": "be99ebfb572b1e91de7e5c363e49e9b1a56aa3c8924571e9ea1827e57ff6253f",
+    "baseline_actor": "505985d5d667df43bc9cd0a6de5475d9fe6108f600167ee30b1a3560a80adcca",
+    "actor": "505985d5d667df43bc9cd0a6de5475d9fe6108f600167ee30b1a3560a80adcca",
+    "baseline_conditional": "22ba3cee481738adb14b5f78818b57e881ffaba6726653879607734c4c8d0bb0",
+    "native": "43ea18071673a8e61405713af90bd8364ed390516a5a642d37f7e66f1beaa4ac",
+    "baseline_native": "e778e9ce0673ee9a7ac9bb4d29a59cfea35da6a812a24fadf6df8a466952dd0e",
+    "protocol": "e8b7858ac743f5e4742518c3e8b8b41565a70780a50ff01735da38c7a1bb85d3",
+    "partition_worlds": 15000,
+    "scan_pockets": true,
+    "seed_ranges": {
+      "dev": [
+        6800000,
+        6804096
+      ],
+      "final": [
+        6900000,
+        6916384
+      ]
+    },
+    "first_click_rule": "zero",
+    "opening": "random"
+  },
+  "seed": 6800000,
+  "opening": "random",
+  "games": 4096,
+  "baseline": {
+    "policy": "baseline",
+    "games": 4096,
+    "wins": 2101,
+    "elapsed_s": 0,
+    "win_rate": 0.5129,
+    "ci95": [
+      0.4976,
+      0.5282
+    ],
+    "losses_logic": 0,
+    "losses_guess": 1995,
+    "stuck": 0,
+    "mean_moves": 212.15,
+    "mean_ms_per_move": 0.0,
+    "degraded": 0,
+    "cfg": {
+      "rows": 16,
+      "cols": 30,
+      "mines": 99,
+      "first_click_safe": true
+    }
+  },
+  "candidate": {
+    "policy": "candidate",
+    "games": 4096,
+    "wins": 2093,
+    "elapsed_s": 0,
+    "win_rate": 0.511,
+    "ci95": [
+      0.4957,
+      0.5263
+    ],
+    "losses_logic": 0,
+    "losses_guess": 2003,
+    "stuck": 0,
+    "mean_moves": 210.27,
+    "mean_ms_per_move": 0.0,
+    "degraded": 0,
+    "cfg": {
+      "rows": 16,
+      "cols": 30,
+      "mines": 99,
+      "first_click_safe": true
+    }
+  },
+  "switches": 770,
+  "paired": {
+    "pairs": 4096,
+    "baseline": "baseline",
+    "challenger": "candidate",
+    "baseline_only": 76,
+    "candidate_only": 68,
+    "win_rate_delta": -0.002,
+    "win_rate_delta_ci95_paired_bootstrap": [
+      -0.0078,
+      0.0037
+    ],
+    "p_value": 0.559821
+  }
+}

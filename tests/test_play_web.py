@@ -70,6 +70,79 @@ def test_expert_dimensions_with_outward_rounded_accessibility_bounds():
     assert layout.geometry()[:2] == (16, 30)
 
 
+def test_canvas_correction_is_scoped_and_checked_before_resume(artwork):
+    from queue import Queue
+    from types import SimpleNamespace
+    from ms.app_session import Session
+    from ms.web_vision import CanvasTiles, TileReadError, read_canvas
+    images, bank = artwork
+    template = {n:images["bgf",n] for n in range(9)}
+    template.update({COVERED:images["sgf",0],FLAG:images["sgf",1]})
+    sprites = SimpleNamespace(tiles=CanvasTiles(template),digits=bank.digits,faces=bank.faces)
+    layout = Layout((0,33,79,87),(45,0,70,25),(0,0,39,23))
+    image = Image.new("RGB",(79,87),"gray")
+    image.paste(images["fgf",0],(47,2))
+    for i,d in enumerate((0,0,1)):
+        image.paste(images["dgf",d],(i*13,0))
+    for r,c in np.ndindex(2,3):
+        image.paste(images["sgf",0],(2+25*c,35+25*r))
+    image.paste("white",(2,35,27,60))
+    port = SimpleNamespace(last_pixels=np.array(image),sprites=sprites,name="canvas")
+    with pytest.raises(TileReadError):
+        read_canvas(port,image,layout,sprites)
+    session=Session(Queue(),Queue(),Controls())
+    session.port,session.spec=port,{"rules":"classic"}
+    session.show_canvas_error()
+    with pytest.raises(Unreadable):
+        session.calibrate({"point":(40,14),"label":"1"})
+    with pytest.raises(Unreadable):
+        session.calibrate({"point":(14,14),"label":"7"})
+    assert not sprites.tiles.annotations and session.canvas_sample is not None
+    session.calibrate({"point":(14,14),"label":"1"})
+    assert session.canvas_sample is None
+    assert read_canvas(port,image,layout,sprites).board.cells[0,0] == 1
+    assert not CanvasTiles(template).annotations
+
+
+def test_canvas_wave_compares_visible_tiles_in_a_scrolled_viewport(chrome_page, artwork):
+    from ms.chording import Action
+    from ms.web_browser import discover
+
+    page = chrome_page
+    images, sprites = artwork
+    sheet = Image.new("RGB", (104, 87), "gray")
+    sheet.paste(images["fgf",0], (57,2))
+    for i, d in enumerate([0,0,1]):
+        sheet.paste(images["dgf",d], (i*13,0))
+    for r,c in np.ndindex(2,4):
+        tile = images["bgf",1] if (r,c) == (0,0) else images["sgf",0]
+        sheet.paste(tile, (2+c*25,35+r*25))
+    png = io.BytesIO()
+    sheet.save(png, format="PNG")
+    url = "data:image/png;base64," + base64.b64encode(png.getvalue()).decode()
+    page.set_content(f'''<body style="height:1800px">
+        <div style="position:absolute;left:24px;top:840px;width:104px;height:87px;background-image:url({url})">
+        <canvas id="rm" width="39" height="23" style="position:absolute"></canvas>
+        <canvas id="face" width="25" height="25" style="position:absolute;left:55px"></canvas>
+        <canvas id="paf" width="104" height="54" style="position:absolute;top:33px"></canvas>
+        </div></body>''')
+    page.evaluate("""() => {
+        scrollTo(0,740);
+        window.taps = 0;
+        document.querySelector('#paf').onclick = e => {
+            ++window.taps;
+            e.target.getContext('2d').fillRect(27,2,50,25);
+        };
+    }""")
+    port = discover(lambda: [page], 0, 1)
+    port.sprites = sprites
+    before = port.read()
+    with port.open_wave(before, (0,0), [(0,1), (0,2)]) as dispatch:
+        assert dispatch(Action("open", (0,1), ((0,1),)))
+        assert not dispatch(Action("open", (0,2), ((0,2),)))
+    assert page.evaluate("window.taps") == 1
+
+
 @pytest.mark.parametrize("index,status", [(1, "won"), (2, "lost")])
 def test_terminal_face_ends_game_without_clicking(artwork, index, status):
     images, sprites = artwork
@@ -80,10 +153,10 @@ def test_terminal_face_ends_game_without_clicking(artwork, index, status):
     assert play(None, None, frame, 1, lambda *a, **kw: None) == (status, {})
 
 
-def test_web_midgame_loads_actor_for_a_genuine_guess():
+def test_distilled_midgame_loads_actor_for_a_genuine_guess():
     pytest.importorskip("torch")
     frame = position([[1, 1], [COVERED, COVERED]], 1)
-    policy = load_policy(71)
+    policy = load_policy(71,strategy="distilled")
     seen = []
     policy.actor.register_forward_pre_hook(lambda _, args: seen.append(args[0].numpy().copy()))
     events = []
@@ -103,13 +176,13 @@ def test_web_midgame_loads_actor_for_a_genuine_guess():
     assert events[0][1]["source"] == "model"
 
 
-def test_default_guess_scores_with_the_conditional_model_and_baselines_stay_selectable():
+def test_distilled_guess_still_scores_and_baselines_stay_selectable():
     pytest.importorskip("torch")
     from ms.belief_search import RolloutActor
     from ms.counterfactual import DistilledPolicy
     from ms.verified_search import VerifiedActor
 
-    policy = load_policy(13)
+    policy = load_policy(13,strategy="distilled")
     assert isinstance(policy, DistilledPolicy)
     board = Board(4, 6, np.full((4, 6), COVERED, np.int8), 6)
     assert policy.act(board).kind == "guess" and policy.reviews == 1
@@ -209,6 +282,82 @@ def test_only_monotone_reveals_can_resync_before_input():
     for bad in (before, position([[2, 1, COVERED]], 1), position([[1, FLAG, COVERED]], 0)):
         with pytest.raises(Stuck):
             sync_before_input(None, before, lambda _: bad)
+
+
+def test_wave_waits_for_every_dispatched_target_and_rejects_a_counter_change(fast_clock, monkeypatch):
+    import time
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from ms.chording import Action
+    from ms.play_web import execute_wave
+    from ms.web_chrome import InputTiming
+
+    monkeypatch.setattr(time, "monotonic", fast_clock.perf_counter)
+    before = position([[1, COVERED, COVERED, COVERED, COVERED]], 1)
+    partial = position([[1, 1, COVERED, COVERED, COVERED]], 1)
+    complete = position([[1, 1, 2, COVERED, COVERED]], 1)
+    actions = [Action("open", (0,c), ((0,c),)) for c in (1, 2, 3)]
+    port = SimpleNamespace(open_wave=lambda *_: nullcontext(lambda a: a.cell != (0,3)),
+                           timing=InputTiming())
+    frames = iter([partial, partial, complete, complete])
+    port.read = lambda: next(frames)
+    result, sent, _ = execute_wave(port, before, actions, (0,0), settled, lambda *a, **kw: None)
+    assert result.matches(complete) and sent == actions[:2]
+
+    for wrong in (position([[1, 1, 2, COVERED, COVERED]], 0), Frame(before.layout, "lost")):
+        port.read = lambda: wrong
+        with pytest.raises(Stuck):
+            execute_wave(port, before, actions, (0,0), settled, lambda *a, **kw: None)
+
+
+def test_an_unchanged_wave_returns_to_checked_single_inputs():
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from ms.solver import Solver
+
+    before = position([[0, COVERED], [COVERED, COVERED]], 0)
+    waves, clicks = [], []
+    def open_wave(frame, witness, targets):
+        assert frame.matches(before) and witness == (0,0)
+        waves.append(targets)
+        return nullcontext(lambda _: False)  # e.g. every covered tile has a hover effect
+    port = SimpleNamespace(open_wave=open_wave, click=lambda _, p, key: clicks.append((p,key)))
+    status, _ = play(port, SimpleNamespace(act=Solver().decide), before, 1, lambda *a, **kw: None,
+                     read_after=lambda *_args, **_kw: Frame(before.layout, "won") if clicks else before)
+    assert status == "won" and len(waves) == len(clicks) == 1
+    assert clicks[0][1] == "left"
+
+
+def test_settle_adapts_only_from_confirmed_changed_frames(fast_clock, monkeypatch):
+    import time
+    from types import SimpleNamespace
+    from ms.web_chrome import InputTiming
+
+    monkeypatch.setattr(time, "monotonic", fast_clock.perf_counter)
+    before = position([[0, COVERED, COVERED]], 1)
+    after = position([[0, 1, COVERED]], 1)
+    port = SimpleNamespace(timing=InputTiming(), read=lambda: after)
+    settled(port)
+    assert not port.timing.samples
+    settled(port, before=before)
+    assert port.timing.intervals() == (.003, .006)
+    started = time.monotonic()
+    port.read = lambda: before if time.monotonic() - started < .09 else after
+    settled(port, before=before)
+    assert port.timing.intervals() == (.045, .045)
+    samples = list(port.timing.samples)
+    settled(port, before=after, allow_unchanged=True, unchanged_timeout=.11)
+    assert list(port.timing.samples) == samples and not InputTiming().samples
+
+    # A slow capture itself separates successive samples, with a positive
+    # remaining gap between the end of one read and the start of the next.
+    def slow_read():
+        fast_clock.sleep(.040)
+        return after
+    port.read = slow_read
+    fast_clock.sleeps.clear()
+    settled(port, before=before)
+    assert fast_clock.sleeps == pytest.approx([.040, .005, .040])
 
 
 def test_one_retry_for_a_swallowed_open():
@@ -332,6 +481,48 @@ class SimulatedPort:
         return Frame(self.layout, "playing", self.field.board())
 
 
+def test_hybrid_prices_a_confirmed_flag_against_one_more_click_in_a_wave(monkeypatch, fast_clock):
+    from contextlib import contextmanager
+    from ms import play_web
+    from ms.policy import ExactSolverPolicy
+
+    class Port(SimulatedPort):
+        last_button = None
+
+        def click(self, before, cell, button):
+            self.last_button = button
+            if button == "right":
+                assert self.field.mines[cell[0]*self.field.cfg.cols + cell[1]]
+            super().click(before, cell, button)
+
+        @contextmanager
+        def open_wave(self, before, witness, targets):
+            assert self.read().matches(before)
+            def dispatch(action):
+                frame = self.read()
+                if frame.board is None or all(frame.board.cells[p] >= 0 for p in action.opens):
+                    return False
+                fast_clock.sleep(.001)
+                self.click(frame, action.cell, "chord" if action.kind == "chord" else "left")
+                return True
+            yield dispatch
+
+    prices = []
+    original = play_web.economical_chord
+    def priced(board, physical, cells, flag_cost, chord_cost, **kw):
+        prices.append(flag_cost)
+        return original(board, physical, cells, flag_cost, chord_cost, **kw)
+    monkeypatch.setattr(play_web, "economical_chord", priced)
+    def read_after(port, **kw):
+        fast_clock.sleep(.030 if port.last_button == "right" else .006)
+        return port.read()
+    seed = 6_610_000
+    port = Port(seed)
+    play(port, ExactSolverPolicy(seed), port.read(), seed, lambda *a, **kw: None,
+         hybrid=True, adapt_to_latency=True, read_after=read_after)
+    assert max(prices) == pytest.approx(30)
+
+
 def test_blind_and_chord_on_identical_layouts():
     pytest.importorskip("torch")
     for seed in (660000, 660001):
@@ -413,9 +604,31 @@ def test_session_restarts_terminal_once_and_resets_game_statistics(monkeypatch):
                controls=Controls(),games=1)
     assert port.restarts == 1
     assert [d["seed"] for e,d in logs if e=="attached"] == [3,4]
-    assert requests == [(4, "classic", "distilled", 2048)]
+    assert requests == [(4, "classic", player.DEFAULT_STRATEGY, 2048)]
     loaded, = [d for e, d in logs if e == "policy_loaded"]
-    assert (loaded["strategy"], loaded["weights"]) == ("distilled", "belief_counterfactual.pt")
+    assert (loaded["strategy"], loaded["weights"]) == (player.DEFAULT_STRATEGY,"belief_counterfactual.pt")
+
+
+def test_round_records_the_selected_checkpoint_and_honors_native_fallback(monkeypatch):
+    from types import SimpleNamespace
+    from hashlib import sha256
+    from ms import frontier, play_web
+    from ms.frontier import SHAPE_WEIGHTS, WEIGHTS as FRONTIER_WEIGHTS, native_ready
+
+    monkeypatch.setattr(play_web,"play",lambda *a,**kwargs:("won",{}))
+    availability=native_ready()
+    for rows,cols,mines,expected in [(9,9,10,SHAPE_WEIGHTS),(16,30,99,FRONTIER_WEIGHTS)]:
+        start=position(np.full((rows,cols),COVERED,dtype=np.int8),mines)
+        events=[]
+        run_rounds(SimpleNamespace(),start,19,lambda name,**kw:events.append((name,kw)),
+                   strategy="frontier",games=1)
+        meta=next(d for name,d in events if name=="policy_loaded")
+        if not availability:
+            expected=play_web.DISTILLED_WEIGHTS
+        assert meta["weights"]==expected.name
+        assert meta["sha256"]==sha256(expected.read_bytes()).hexdigest()
+    monkeypatch.setattr(frontier,"core",None)
+    assert play_web.load_policy(2,"triangular",strategy="frontier").name=="exact"
 
 
 def test_r_is_edge_triggered_scoped_and_ignores_edit_fields():

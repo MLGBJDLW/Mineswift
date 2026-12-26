@@ -1,9 +1,19 @@
 * text=auto
 *.py text eol=lf
 *.js text eol=lf
+*.mjs text eol=lf
+*.java text eol=lf
+*.cpp text eol=lf
+*.c text eol=lf
+*.spec text eol=lf
 *.yml text eol=lf
 *.md text eol=lf
 *.pt binary
+# Checkpoint SHA-256 checksums include the exact bytes of the final line ending.
+models/frontier*.json binary
+reports/v05/*.json text eol=lf
+*.npz binary
+*.gz binary
 *.png binary
 *.zip binary
 *.rs text eol=lf

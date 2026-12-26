@@ -13,7 +13,10 @@ from PIL import Image, ImageTk
 
 from . import __version__
 from .app_session import Session, windows
+from .extended_endgame import LABEL as EXTENDED_LABEL
+from .session_results import caption
 from .play_web import Controls, DEFAULT_STRATEGY, STRATEGY_LABELS
+from .topology import POLYGONS, RULES
 from .web_monitor import (
     BG,
     FG,
@@ -46,9 +49,10 @@ MARKS = {
     "框选棋盘": "box",
     "选择重开按钮": "restart",
     "标记旗子": "flag",
+    "标记问号": "question",
     "标记爆雷": "hit",
     "标记普通雷": "mine",
-    **{f"标记数字 {n}": str(n) for n in range(9)},
+    **{f"标记数字 {n}": str(n) for n in range(13)},
 }
 
 
@@ -99,20 +103,25 @@ class App:
         self.format = ttk.Combobox(prefs, values=FORMATS, width=14)
         self.format.set("自动")
         self.format.pack(side="left", padx=(5, 8))
+        labels=("经典八邻域", "上下左右四邻域", "六边形 首行靠左", "三角形 首格向上",
+                    "六边形 首行靠右", "六边形 首列靠上", "六边形 首列靠下",
+                    "三角形 首格向下", "三角形 首格向左", "三角形 首格向右")
         self.rule = ttk.Combobox(
             prefs,
-            values=("经典八邻域", "上下左右四邻域"),
-            width=14,
+            values=labels+tuple("环绕 "+label for label in labels),
+            width=17,
             state="readonly",
         )
         self.rule.current(0)
         self.rule.pack(side="left")
+        self.scroll_grid = tk.BooleanVar(value=False)
+        ttk.Checkbutton(prefs,text="滚动棋盘",variable=self.scroll_grid).pack(side="left")
         settings = ttk.Frame(self.form)
         settings.pack(fill="x",pady=(4,0))
-        self.opening = ttk.Combobox(settings,values=("自动首点","首步开空","首格安全","随机首点"),state="readonly",width=10)
+        self.opening = ttk.Combobox(settings,values=("自动首点","首步开空","首格安全","随机首点","首格安全＋换角"),state="readonly",width=12)
         self.opening.current(0)
         self.opening.pack(side="left")
-        self.strategy = ttk.Combobox(settings, values=tuple(STRATEGY_LABELS.values()), state="readonly", width=10)
+        self.strategy = ttk.Combobox(settings, values=(*STRATEGY_LABELS.values(),EXTENDED_LABEL), state="readonly", width=10)
         self.strategy.set(STRATEGY_LABELS[DEFAULT_STRATEGY])
         self.strategy.pack(side="left")
         self.no_guess,self.partial,self.chroma=(tk.BooleanVar(value=False) for _ in range(3))
@@ -154,10 +163,14 @@ class App:
         )
         self.footer = tk.Frame(root, bg=BG)
         self.footer.pack(side="bottom", fill="x", padx=16, pady=(4, 12))
-        self.start_btn = ttk.Button(self.footer, text="开始接管", command=self.start)
+        self.action_row = tk.Frame(self.footer, bg=BG)
+        self.action_row.pack(side="right")
+        self.toggle_row = tk.Frame(self.footer, bg=BG)
+        self.toggle_row.pack(side="left")
+        self.start_btn = ttk.Button(self.action_row, text="开始接管", command=self.start)
         self.start_btn.pack(side="right")
         self.restart_btn = ttk.Button(
-            self.footer, text="重开", command=self.controls.again.set
+            self.action_row, text="重开", command=self.controls.again.set
         )
         self.restart_btn.pack(side="right", padx=5)
         self.auto = tk.BooleanVar(value=False)
@@ -167,7 +180,7 @@ class App:
             ("盲扫", self.blind, self.controls.blind),
         ):
             tk.Checkbutton(
-                self.footer,
+                self.toggle_row,
                 text=label,
                 variable=var,
                 bg=BG,
@@ -178,9 +191,9 @@ class App:
                 command=lambda v=var, e=event: e.set() if v.get() else e.clear(),
             ).pack(side="left")
         self.stats = tk.StringVar()
-        tk.Label(root, textvariable=self.stats, anchor="w", bg=BG, fg=FG).pack(
-            side="bottom", fill="x", padx=16
-        )
+        self.model_badge = ""
+        self.score_label=tk.Label(root, textvariable=self.stats, anchor="w", justify="left", bg=BG, fg=FG)
+        self.score_label.pack(side="bottom", fill="x", padx=16)
         self.canvas = tk.Canvas(root, bg="#203031", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True, padx=16, pady=4)
         self.canvas.bind("<Configure>", lambda _: self.draw())
@@ -194,7 +207,47 @@ class App:
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.refresh()
         self.buttons()
+        root.update_idletasks()
+        # A 590-pixel form clips the last controls on high-DPI monitors.
+        # Measure Tk's actual fonts, including the Chinese fallback.
+        self.full_width=min(max(590,self.form.winfo_reqwidth()+44,self.footer.winfo_reqwidth()+44),
+                            max(330,root.winfo_screenwidth()-44))
+        full_height=min(max(585,root.winfo_reqheight()+45),max(340,root.winfo_screenheight()-100))
+        self.normal_minimum=(min(self.full_width,self.form.winfo_reqwidth()+32),
+                             min(full_height,max(340,root.winfo_reqheight()-self.canvas.winfo_reqheight()+180)))
+        root.minsize(*self.normal_minimum)
+        root.geometry(f"{self.full_width}x{full_height}")
+        self.wrap_at(self.full_width)
+        root.bind("<Configure>",self.resized,add="+")
         root.after(40, self.poll)
+
+    def wrap_at(self,width):
+        text_width=max(120,width-40)
+        self.note.configure(wraplength=text_width)
+        self.score_label.configure(wraplength=text_width)
+
+    def resized(self,event):
+        if event.widget==self.root and event.width!=getattr(self,"last_width",None):
+            self.last_width=event.width
+            self.wrap_at(event.width)
+
+    def compact_controls(self,active):
+        # In the dock, keep both stop and restart in reach even when
+        # system button metrics exceed a single row of available space.
+        if active and self.footer.winfo_reqwidth()+32>330:
+            self.action_row.pack_configure(side="bottom")
+            self.toggle_row.pack_configure(side="top")
+        else:
+            self.action_row.pack_configure(side="right")
+            self.toggle_row.pack_configure(side="left")
+        self.root.update_idletasks()
+        if active:
+            size=(max(330,self.footer.winfo_reqwidth()+36,self.header.winfo_reqwidth()+36),
+                  max(340,self.footer.winfo_reqheight()+self.header.winfo_reqheight()+234))
+        else:
+            size=self.normal_minimum
+        self.root.minsize(*size)
+        return size
 
     def pick_window(self):
         if self.playing or self.busy:
@@ -288,14 +341,33 @@ class App:
             if not (3 <= r <= 60 and 3 <= c <= 60 and 0 < mines < r * c):
                 raise ValueError("请核对行数、列数和总雷数。")
             shape = (r, c)
+        selected = self.rule.current()
+        rules = RULES[selected%len(RULES)]
+        wrapped = selected>=len(RULES)
+        extended = self.strategy.current()==len(STRATEGY_LABELS)
+        strategy="frontier" if extended else tuple(STRATEGY_LABELS)[self.strategy.current()]
+        if wrapped:
+            if strategy not in ("frontier","frontier-fast"):
+                raise ValueError("环绕盘需要使用深度推演或快速推演。")
+            if shape is not None:
+                from .wrapping import board_offsets
+                from .board import Unreadable
+                try:
+                    board_offsets(rules,*shape,True)
+                except Unreadable as exc:
+                    raise ValueError(str(exc)) from exc
+        if self.scroll_grid.get() and (not url or mines is None):
+            raise ValueError("滚动棋盘需要网址和总雷数。")
+        if rules in POLYGONS and mines is None:
+            raise ValueError("异形盘请选择含行列数和总雷数的盘型。")
         return dict(
             hwnd=hwnd,
             url=url,
             shape=shape,
             mines=mines,
-            rules=("classic", "orthogonal")[self.rule.current()],
-            opening=("auto","zero","single","random")[self.opening.current()],
-            strategy=tuple(STRATEGY_LABELS)[self.strategy.current()],
+            rules=rules, wrapped=wrapped, scroll_grid=self.scroll_grid.get(),
+            opening=("auto","zero","single","random","single-table")[self.opening.current()],
+            strategy=strategy, extended_endgame=extended,
             no_guess=self.no_guess.get(),partial=self.partial.get(),chroma=self.chroma.get(),
             classic_colors=self.colors.get(),
         )
@@ -364,16 +436,16 @@ class App:
         self.old_geometry = self.root.geometry()
         self.caption.config(text="接管中")
         self.message.set("Esc 或「交还鼠标」可以随时继续自己玩。")
-        self.note.config(wraplength=285)
+        minimum=self.compact_controls(True)
         hwnd = ctypes.windll.user32.GetAncestor(self.root.winfo_id(), 2)
         self.controls.panel_hwnd = hwnd
         style = ctypes.windll.user32.GetWindowLongW(hwnd, -20)
         ctypes.windll.user32.SetWindowLongW(hwnd, -20, style | 0x08000000)
         if self.bounds:
-            room = placement(self.bounds, monitor_workarea(self.bounds), minimum=(330, 340))
+            room = placement(self.bounds, monitor_workarea(self.bounds), minimum=minimum)
             if room:
                 w, h, x, y = room
-                self.root.geometry(f"{max(w, 330)}x{max(h, 340)}")
+                self.root.geometry(f"{w}x{h}")
                 self.root.update_idletasks()
                 ctypes.windll.user32.SetWindowPos(
                     hwnd, ctypes.c_void_p(-1), x, y, 0, 0, 0x11
@@ -397,9 +469,10 @@ class App:
             self.root.attributes("-topmost", False)
             if self.root.state() == "iconic":
                 self.root.deiconify()
+            self.compact_controls(False)
             self.root.geometry(self.old_geometry)
             self.form.pack(before=self.note, fill="x", padx=16, pady=5)
-            self.note.config(wraplength=540)
+            self.wrap_at(self.full_width)
         self.busy = False
         self.root.lift()
         if self.image is not None:
@@ -452,6 +525,7 @@ class App:
                 self.neighbors,
                 self.memory,
                 self.accent,
+                kind=RULES[self.rule.current()],
             )
         else:
             cv.create_text(
@@ -523,7 +597,8 @@ class App:
             self.neighbors = []
             self.memory = set()
             self.caption.config(text="已识别")
-            mode = {"desktop": "窗口截图", "dom": "网页格子", "canvas": "画布像素"}[
+            mode = {"desktop": "窗口截图", "dom": "网页格子", "canvas": "画布像素",
+                    "indexed-dom": "网页坐标网格"}[
                 d["source"]
             ]
             self.message.set(
@@ -542,12 +617,26 @@ class App:
             self.message.set(d["message"])
             self.idle()
         elif name == "attached":
-            self.caption.config(text="已接管")
+            self.caption.config(text=f"第 {d['round']} 局" if d.get("round",1)>1 else "已接管")
             self.message.set("棋盘已连接，正在准备求解器和模型。")
+            self.model_badge = ""
             self.rows = d.get("board", [])
             self.target = None
             self.neighbors = []
             self.memory = set()
+        elif name == "policy_loaded":
+            if d.get("native_unavailable"):
+                self.model_badge = "精确求解" if d["policy"]=="exact" else "蒸馏模型"
+                self.message.set(f"原生推演内核不可用，本局使用{self.model_badge}。")
+            elif d.get("extended_endgame"):
+                self.model_badge = EXTENDED_LABEL
+            elif d.get("weights")=="frontier_shapes.json":
+                self.model_badge = "多盘型推演"
+            elif d.get("policy")=="exact":
+                self.model_badge = "精确求解"
+            else:
+                self.model_badge = STRATEGY_LABELS.get(d["strategy"],"")
+            self.stats.set(self.model_badge)
         elif name == "decision":
             self.rows = d["board"]
             self.target = (d["row"], d["col"])
@@ -573,11 +662,12 @@ class App:
             self.rows = d["board"]
         elif name in ("finished", "waiting"):
             self.caption.config(text="胜利" if d["status"] == "won" else "踩雷")
-            self.message.set("可重开，或交还鼠标继续自己玩。")
+            result=caption(d.get("session",{}))
+            self.message.set((result+"。 " if result else "")+"按 R 重开，Esc 交还鼠标。")
         if "clicks" in d:
             n = d["clicks"]
             self.stats.set(
-                f"确定步 {n.get('solver', 0)}    双键 {n.get('chords', 0)}    模型猜格 {n.get('model', 0)}"
+                f"{self.model_badge}    确定步 {n.get('solver', 0)}    双键 {n.get('chords', 0)}    猜格 {n.get('model', 0)}"
             )
 
     def poll(self):

@@ -4,11 +4,24 @@ use num_traits::{One, Signed, Zero};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use std::collections::{BTreeMap, HashMap};
+mod continuations;
+mod frontier;
+mod partitions;
+mod path_search;
+use partitions::Partitions;
 
 type Hist = BTreeMap<usize, BigUint>;
 type Key = Vec<i32>;
 type Edge = (usize, Key);
 type Observation = (u64, (u64, u64, u64, u64));
+type RawConstraints = (Vec<(Vec<usize>, i32)>, Vec<usize>, Vec<usize>);
+type PartitionMasks = (Vec<BigUint>, Vec<Vec<BigUint>>, Vec<Vec<BigUint>>);
+type PartitionResult = (
+    Partitions,
+    Vec<BigUint>,
+    Vec<Vec<BigUint>>,
+    Vec<Vec<BigUint>>,
+);
 
 #[pyfunction]
 fn linear_pins(cells: Vec<Vec<usize>>, needs: Vec<i32>) -> PyResult<BTreeMap<usize, u8>> {
@@ -319,250 +332,6 @@ fn observations(
         .collect())
 }
 
-type Plan = (usize, u64);
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn colliding_world_sets_retain_their_exact_plans() {
-        let mut table = Zobrist::new(16);
-        table.table.fill([0; 16]);
-        let a = BigUint::from(9u8);
-        let b = BigUint::from(11u8);
-        table.insert(&a, (2, 1));
-        table.insert(&b, (3, 2));
-        assert_eq!(table.get(&a), Some((2, 1)));
-        assert_eq!(table.get(&b), Some((3, 2)));
-        assert_eq!(table.get(&BigUint::from(10u8)), None);
-    }
-}
-
-struct Zobrist {
-    table: Vec<[u64; 16]>,
-    entries: HashMap<u64, Vec<(BigUint, Plan)>>,
-}
-impl Zobrist {
-    fn basis(index: usize) -> u64 {
-        let mut x = (index as u64).wrapping_add(0x9e3779b97f4a7c15);
-        x = (x ^ (x >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
-        x = (x ^ (x >> 27)).wrapping_mul(0x94d049bb133111eb);
-        x ^ (x >> 31)
-    }
-    fn new(worlds: usize) -> Self {
-        let table = (0..worlds.div_ceil(4))
-            .map(|j| {
-                let mut row = [0u64; 16];
-                for b in 1usize..16 {
-                    row[b] = row[b & (b - 1)] ^ Self::basis(4 * j + b.trailing_zeros() as usize);
-                }
-                row
-            })
-            .collect();
-        Self {
-            table,
-            entries: HashMap::new(),
-        }
-    }
-    fn signature(&self, key: &BigUint) -> u64 {
-        let mut hash = 0;
-        for (word, mut bits) in key.iter_u64_digits().enumerate() {
-            let mut j = 16 * word;
-            while bits != 0 {
-                let part = (bits & 15) as usize;
-                if let Some(row) = self.table.get(j) {
-                    hash ^= row[part];
-                } else {
-                    for b in 0..4 {
-                        if part & (1 << b) != 0 {
-                            hash ^= Self::basis(4 * j + b);
-                        }
-                    }
-                }
-                bits >>= 4;
-                j += 1;
-            }
-        }
-        hash
-    }
-    fn get(&self, key: &BigUint) -> Option<Plan> {
-        self.entries
-            .get(&self.signature(key))?
-            .iter()
-            .find(|(worlds, _)| worlds == key)
-            .map(|(_, p)| *p)
-    }
-    fn insert(&mut self, key: &BigUint, plan: Plan) {
-        let signature = self.signature(key);
-        self.entries
-            .entry(signature)
-            .or_default()
-            .push((key.clone(), plan));
-    }
-}
-
-#[pyclass]
-struct Partitions {
-    safe: Vec<BigUint>,
-    groups: Vec<Vec<BigUint>>,
-    memo: HashMap<BigUint, (usize, u64)>,
-    zobrist: Option<Zobrist>,
-    work: i64,
-}
-impl Partitions {
-    fn remember(&mut self, key: &BigUint, plan: Plan) {
-        if let Some(z) = &mut self.zobrist {
-            z.insert(key, plan);
-        } else {
-            self.memo.insert(key.clone(), plan);
-        }
-    }
-    fn spend(&mut self, n: usize) -> Result<(), ()> {
-        self.work -= n as i64;
-        if self.work < 0 {
-            Err(())
-        } else {
-            Ok(())
-        }
-    }
-    fn click(&mut self, cell: usize, f: &BigUint, minimum: u64) -> Result<u64, ()> {
-        self.spend(self.groups[cell].len())?;
-        let upper = (&self.safe[cell] & f).count_ones();
-        if upper < minimum {
-            return Ok(0);
-        }
-        let mut allowance = upper - minimum;
-        let mut children: Vec<_> = self.groups[cell]
-            .iter()
-            .map(|g| g & f)
-            .filter(|g| !g.is_zero())
-            .collect();
-        children.sort_by_key(BigUint::count_ones);
-        let mut wins = 0;
-        for child in children {
-            let size = child.count_ones();
-            let score = self.value(&child)?;
-            if size - score > allowance {
-                return Ok(0);
-            }
-            allowance -= size - score;
-            wins += score;
-        }
-        Ok(wins)
-    }
-    fn value(&mut self, f: &BigUint) -> Result<u64, ()> {
-        if f.count_ones() <= 1 {
-            return Ok(f.count_ones());
-        }
-        let cached = match &self.zobrist {
-            Some(z) => z.get(f),
-            None => self.memo.get(f).copied(),
-        };
-        if let Some((_, w)) = cached {
-            return Ok(w);
-        }
-        self.spend(self.safe.len())?;
-        let mut choices = Vec::new();
-        let mut action = None;
-        let mut wins = 1;
-        for c in 0..self.safe.len() {
-            let s = &self.safe[c] & f;
-            if s.is_zero() {
-                continue;
-            }
-            if s != *f && action.is_none() {
-                action = Some(c);
-            }
-            if self.groups[c].len() < 2 {
-                continue;
-            }
-            self.spend(self.groups[c].len())?;
-            if self.groups[c].iter().map(|g| g & f).find(|g| !g.is_zero()) == Some(s.clone()) {
-                continue;
-            }
-            if s == *f {
-                wins = self.click(c, f, 1)?;
-                self.remember(f, (c, wins));
-                return Ok(wins);
-            }
-            choices.push((s.count_ones(), c));
-        }
-        choices.sort_unstable_by(|a, b| b.cmp(a));
-        for (upper, c) in choices {
-            if upper <= wins {
-                break;
-            }
-            let score = self.click(c, f, wins + 1)?;
-            if score > wins {
-                action = Some(c);
-                wins = score;
-            }
-        }
-        if let Some(c) = action {
-            self.remember(f, (c, wins));
-        }
-        Ok(wins)
-    }
-}
-#[pymethods]
-impl Partitions {
-    #[new]
-    #[pyo3(signature=(safe, groups, zobrist=false))]
-    fn new(safe: Vec<BigUint>, groups: Vec<Vec<BigUint>>, zobrist: bool) -> PyResult<Self> {
-        if safe.len() != groups.len() {
-            return Err(PyValueError::new_err("inconsistent partitions"));
-        }
-        let table = zobrist
-            .then(|| Zobrist::new(safe.iter().map(|m| m.bits() as usize).max().unwrap_or(0)));
-        Ok(Self {
-            safe,
-            groups,
-            memo: HashMap::new(),
-            zobrist: table,
-            work: 0,
-        })
-    }
-    fn compare(
-        &mut self,
-        first: usize,
-        order: Vec<usize>,
-        f: BigUint,
-        work: i64,
-    ) -> PyResult<Option<(usize, u64, u64, bool)>> {
-        if first >= self.safe.len() || order.iter().any(|&c| c >= self.safe.len()) {
-            return Err(PyValueError::new_err("bad candidate"));
-        }
-        self.work = work;
-        let Ok(original) = self.click(first, &f, 1) else {
-            return Ok(None);
-        };
-        let mut best = first;
-        let mut wins = original;
-        for c in order {
-            if c == first || (&self.safe[c] & &f).count_ones() <= wins {
-                continue;
-            }
-            let Ok(score) = self.click(c, &f, wins + 1) else {
-                return Ok(Some((best, original, wins, false)));
-            };
-            if score > wins {
-                best = c;
-                wins = score;
-            }
-        }
-        Ok(Some((best, original, wins, true)))
-    }
-    fn plans(&self) -> HashMap<BigUint, (usize, u64)> {
-        match &self.zobrist {
-            Some(z) => z.entries.values().flatten().cloned().collect(),
-            None => self.memo.clone(),
-        }
-    }
-    fn remaining(&self) -> i64 {
-        self.work
-    }
-}
-
 #[pyfunction]
 fn raw_clues(
     data: &[u8],
@@ -570,7 +339,7 @@ fn raw_clues(
     cols: usize,
     offsets: Vec<(isize, isize)>,
     strict: bool,
-) -> PyResult<(Vec<(Vec<usize>, i32)>, Vec<usize>, Vec<usize>)> {
+) -> PyResult<RawConstraints> {
     if rows.checked_mul(cols) != Some(data.len()) {
         return Err(PyValueError::new_err("invalid board shape"));
     }
@@ -643,53 +412,181 @@ fn raw_clues(
 }
 
 #[pyfunction]
-fn make_parts(
+fn fixed_worlds(cells: usize, mines: usize, expected: usize) -> PyResult<Vec<u64>> {
+    if cells > 64 || mines > cells || expected > 1_000_000 {
+        return Err(PyValueError::new_err("invalid fixed-cardinality family"));
+    }
+    let mut worlds = Vec::with_capacity(expected);
+    let mut mask = (1u128 << mines) - 1;
+    while mask < 1u128 << cells {
+        if worlds.len() == expected {
+            return Err(PyValueError::new_err("count mismatch"));
+        }
+        worlds.push(mask as u64);
+        if mask == 0 {
+            break;
+        }
+        let low = mask & mask.wrapping_neg();
+        let next = low + mask;
+        mask = next | ((next ^ mask) >> (low.trailing_zeros() + 2));
+    }
+    if worlds.len() != expected {
+        return Err(PyValueError::new_err("count mismatch"));
+    }
+    Ok(worlds)
+}
+
+#[pyfunction]
+fn make_parts(masks: Vec<u64>, marked: Vec<u8>, worlds: Vec<u64>) -> PyResult<PartitionMasks> {
+    partition_clues(masks, marked, worlds, 8)
+}
+
+fn partition_clues(
     masks: Vec<u64>,
     marked: Vec<u8>,
     worlds: Vec<u64>,
-) -> PyResult<(Vec<BigUint>, Vec<Vec<BigUint>>, Vec<Vec<BigUint>>)> {
+    degree: usize,
+) -> PyResult<PartitionMasks> {
     let n = masks.len();
-    let mut safe = vec![BigUint::zero(); n];
-    let mut digits = vec![vec![BigUint::zero(); 9]; n];
-    let mut groups = vec![Vec::<BigUint>::new(); n];
-    let mut indices = vec![HashMap::<Observation, usize>::new(); n];
-    for (start, batch) in worlds.chunks(128).enumerate() {
-        let rows = observations(masks.clone(), marked.clone(), batch.to_vec())?;
-        for (j, row) in rows.into_iter().enumerate() {
-            let w = (start * 128 + j) as u64;
-            for (i, key) in row.into_iter().enumerate() {
-                if batch[j] & (1 << i) != 0 {
-                    continue;
-                }
-                safe[i].set_bit(w, true);
-                let (a, b, c, d) = key.1;
-                let value = (((a >> i) & 1)
-                    | (((b >> i) & 1) << 1)
-                    | (((c >> i) & 1) << 2)
-                    | (((d >> i) & 1) << 3)) as usize;
-                if value >= 9 {
-                    return Err(PyValueError::new_err("digit outside supported range"));
-                }
-                digits[i][value].set_bit(w, true);
-                let idx = indices[i].entry(key).or_insert_with(|| {
-                    groups[i].push(BigUint::zero());
-                    groups[i].len() - 1
-                });
-                groups[i][*idx].set_bit(w, true);
+    let words = worlds.len().div_ceil(32);
+    if degree > 12 || n > 64 {
+        return Err(PyValueError::new_err("invalid bitboard geometry"));
+    }
+    let mut safe = vec![vec![0u32; words]; n];
+    let mut digits = vec![vec![vec![0u32; words]; degree + 1]; n];
+    let mut groups = vec![Vec::<Vec<u32>>::new(); n];
+    visit_partitions(&masks, &marked, &worlds, degree, |i, world, d, idx| {
+        let word = world / 32;
+        let bit = 1u32 << (world % 32);
+        safe[i][word] |= bit;
+        digits[i][d][word] |= bit;
+        if idx == groups[i].len() {
+            groups[i].push(vec![0u32; words]);
+        }
+        groups[i][idx][word] |= bit;
+    })?;
+    let convert = |rows: Vec<Vec<Vec<u32>>>| {
+        rows.into_iter()
+            .map(|row| row.into_iter().map(BigUint::new).collect())
+            .collect()
+    };
+    Ok((
+        safe.into_iter().map(BigUint::new).collect(),
+        convert(groups),
+        convert(digits),
+    ))
+}
+
+/// Visit safe observation classes in order of first appearance. The small
+/// search backend and Python both use the same zero-flood partition.
+fn visit_partitions(
+    masks: &[u64],
+    marked: &[u8],
+    worlds: &[u64],
+    degree: usize,
+    mut visit: impl FnMut(usize, usize, usize, usize),
+) -> PyResult<()> {
+    let n = masks.len();
+    if n > 64
+        || degree > 12
+        || marked.len() != n
+        || (n < 64 && masks.iter().chain(worlds).any(|v| v >> n != 0))
+    {
+        return Err(PyValueError::new_err("invalid bitboard geometry"));
+    }
+    let mut next = [0; 64];
+    let mut indices = vec![None::<HashMap<Observation, usize>>; n];
+    let mut direct = vec![[usize::MAX; 13]; n];
+    for (world, &mines) in worlds.iter().enumerate() {
+        let mut values = [0usize; 64];
+        let mut planes = [0u64; 4];
+        let mut zeros = 0;
+        for i in 0..n {
+            if mines & (1 << i) != 0 {
+                continue;
+            }
+            let d = (masks[i] & mines).count_ones() as usize + marked[i] as usize;
+            if d > degree {
+                return Err(PyValueError::new_err("digit outside supported range"));
+            }
+            values[i] = d;
+            if d == 0 {
+                zeros |= 1 << i;
+            }
+            for (j, plane) in planes.iter_mut().enumerate() {
+                *plane |= (((d >> j) & 1) as u64) << i;
             }
         }
+        for i in 0..n {
+            if mines & (1 << i) != 0 {
+                continue;
+            }
+            let d = values[i];
+            let idx = if d != 0 {
+                if direct[i][d] == usize::MAX {
+                    direct[i][d] = next[i];
+                    next[i] += 1;
+                }
+                direct[i][d]
+            } else {
+                let mut flood = 1u64 << i;
+                let mut pending = flood;
+                while pending != 0 {
+                    let j = pending.trailing_zeros() as usize;
+                    pending &= pending - 1;
+                    let new = masks[j] & !flood;
+                    flood |= new;
+                    pending |= new & zeros;
+                }
+                let key = (
+                    flood,
+                    (
+                        planes[0] & flood,
+                        planes[1] & flood,
+                        planes[2] & flood,
+                        planes[3] & flood,
+                    ),
+                );
+                *indices[i]
+                    .get_or_insert_with(HashMap::new)
+                    .entry(key)
+                    .or_insert_with(|| {
+                        let g = next[i];
+                        next[i] += 1;
+                        g
+                    })
+            };
+            visit(i, world, d, idx);
+        }
     }
-    Ok((safe, groups, digits))
+    Ok(())
 }
 
 #[pymodule]
 fn _mineswift_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    frontier::register(m)?;
+    m.add_function(wrap_pyfunction!(continuations::terminal_labels, m)?)?;
     m.add_function(wrap_pyfunction!(raw_clues, m)?)?;
     m.add_function(wrap_pyfunction!(make_parts, m)?)?;
+    m.add_function(wrap_pyfunction!(build_partitions, m)?)?;
+    m.add_function(wrap_pyfunction!(path_search::path_search, m)?)?;
+    m.add_function(wrap_pyfunction!(fixed_worlds, m)?)?;
     m.add_function(wrap_pyfunction!(linear_pins, m)?)?;
     m.add_function(wrap_pyfunction!(components, m)?)?;
     m.add_function(wrap_pyfunction!(observations, m)?)?;
     m.add_class::<Contour>()?;
     m.add_class::<Partitions>()?;
     Ok(())
+}
+
+#[pyfunction]
+fn build_partitions(
+    masks: Vec<u64>,
+    marked: Vec<u8>,
+    worlds: Vec<u64>,
+    zobrist: bool,
+) -> PyResult<PartitionResult> {
+    let (safe, groups, digits) = make_parts(masks, marked, worlds)?;
+    let tree = Partitions::new(safe.clone(), groups.clone(), zobrist)?;
+    Ok((tree, safe, groups, digits))
 }

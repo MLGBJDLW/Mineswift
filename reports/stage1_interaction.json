@@ -1,0 +1,571 @@
+{
+  "baseline_commit": "663085e",
+  "chrome": "158.0.8127.89",
+  "board": {
+    "rows": 16,
+    "cols": 30,
+    "mines": 99
+  },
+  "opening": "zero",
+  "strategy": "distilled",
+  "hybrid": true,
+  "adapt_to_latency": true,
+  "groups": {
+    "development": [
+      {
+        "seed": 6600100,
+        "baseline": {
+          "seconds": 9.918,
+          "status": "won",
+          "guesses": 4,
+          "inputs": 188,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 564
+        },
+        "upgraded": {
+          "seconds": 3.861,
+          "status": "won",
+          "guesses": 4,
+          "inputs": 221,
+          "certain_errors": 0,
+          "waves": 44,
+          "skipped": 19,
+          "full_validations": 201
+        }
+      },
+      {
+        "seed": 6600101,
+        "baseline": {
+          "seconds": 10.179,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 190,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 570
+        },
+        "upgraded": {
+          "seconds": 4.19,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 224,
+          "certain_errors": 0,
+          "waves": 57,
+          "skipped": 18,
+          "full_validations": 216
+        }
+      },
+      {
+        "seed": 6600102,
+        "baseline": {
+          "seconds": 0.489,
+          "status": "lost",
+          "guesses": 1,
+          "inputs": 10,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 30
+        },
+        "upgraded": {
+          "seconds": 0.366,
+          "status": "lost",
+          "guesses": 1,
+          "inputs": 10,
+          "certain_errors": 0,
+          "waves": 1,
+          "skipped": 0,
+          "full_validations": 27
+        }
+      },
+      {
+        "seed": 6600103,
+        "baseline": {
+          "seconds": 9.383,
+          "status": "won",
+          "guesses": 1,
+          "inputs": 175,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 525
+        },
+        "upgraded": {
+          "seconds": 5.249,
+          "status": "won",
+          "guesses": 1,
+          "inputs": 207,
+          "certain_errors": 0,
+          "waves": 43,
+          "skipped": 10,
+          "full_validations": 174
+        }
+      },
+      {
+        "seed": 6600104,
+        "baseline": {
+          "seconds": 9.567,
+          "status": "lost",
+          "guesses": 4,
+          "inputs": 174,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 522
+        },
+        "upgraded": {
+          "seconds": 5.704,
+          "status": "lost",
+          "guesses": 4,
+          "inputs": 205,
+          "certain_errors": 0,
+          "waves": 44,
+          "skipped": 11,
+          "full_validations": 186
+        }
+      },
+      {
+        "seed": 6600105,
+        "baseline": {
+          "seconds": 9.486,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 179,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 537
+        },
+        "upgraded": {
+          "seconds": 5.323,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 224,
+          "certain_errors": 0,
+          "waves": 38,
+          "skipped": 11,
+          "full_validations": 150
+        }
+      },
+      {
+        "seed": 6600106,
+        "baseline": {
+          "seconds": 9.252,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 177,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 531
+        },
+        "upgraded": {
+          "seconds": 4.231,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 226,
+          "certain_errors": 0,
+          "waves": 42,
+          "skipped": 13,
+          "full_validations": 156
+        }
+      },
+      {
+        "seed": 6600107,
+        "baseline": {
+          "seconds": 7.073,
+          "status": "lost",
+          "guesses": 2,
+          "inputs": 134,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 402
+        },
+        "upgraded": {
+          "seconds": 2.57,
+          "status": "lost",
+          "guesses": 2,
+          "inputs": 157,
+          "certain_errors": 0,
+          "waves": 32,
+          "skipped": 22,
+          "full_validations": 129
+        }
+      },
+      {
+        "seed": 6600108,
+        "baseline": {
+          "seconds": 7.797,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 146,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 438
+        },
+        "upgraded": {
+          "seconds": 2.69,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 184,
+          "certain_errors": 0,
+          "waves": 29,
+          "skipped": 16,
+          "full_validations": 117
+        }
+      },
+      {
+        "seed": 6600109,
+        "baseline": {
+          "seconds": 7.461,
+          "status": "won",
+          "guesses": 4,
+          "inputs": 139,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 417
+        },
+        "upgraded": {
+          "seconds": 2.536,
+          "status": "won",
+          "guesses": 4,
+          "inputs": 162,
+          "certain_errors": 0,
+          "waves": 35,
+          "skipped": 18,
+          "full_validations": 147
+        }
+      },
+      {
+        "seed": 6600110,
+        "baseline": {
+          "seconds": 2.908,
+          "status": "lost",
+          "guesses": 1,
+          "inputs": 58,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 174
+        },
+        "upgraded": {
+          "seconds": 1.123,
+          "status": "lost",
+          "guesses": 1,
+          "inputs": 67,
+          "certain_errors": 0,
+          "waves": 11,
+          "skipped": 2,
+          "full_validations": 60
+        }
+      },
+      {
+        "seed": 6600111,
+        "baseline": {
+          "seconds": 10.169,
+          "status": "lost",
+          "guesses": 5,
+          "inputs": 196,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 588
+        },
+        "upgraded": {
+          "seconds": 3.799,
+          "status": "lost",
+          "guesses": 5,
+          "inputs": 233,
+          "certain_errors": 0,
+          "waves": 44,
+          "skipped": 14,
+          "full_validations": 186
+        }
+      }
+    ],
+    "validation": [
+      {
+        "seed": 6600200,
+        "baseline": {
+          "seconds": 19.7,
+          "status": "won",
+          "guesses": 2,
+          "inputs": 197,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 591
+        },
+        "upgraded": {
+          "seconds": 4.72,
+          "status": "won",
+          "guesses": 2,
+          "inputs": 227,
+          "certain_errors": 0,
+          "waves": 50,
+          "skipped": 5,
+          "full_validations": 213
+        }
+      },
+      {
+        "seed": 6600201,
+        "baseline": {
+          "seconds": 9.919,
+          "status": "lost",
+          "guesses": 7,
+          "inputs": 133,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 399
+        },
+        "upgraded": {
+          "seconds": 2.866,
+          "status": "lost",
+          "guesses": 7,
+          "inputs": 155,
+          "certain_errors": 0,
+          "waves": 29,
+          "skipped": 9,
+          "full_validations": 147
+        }
+      },
+      {
+        "seed": 6600202,
+        "baseline": {
+          "seconds": 11.636,
+          "status": "won",
+          "guesses": 5,
+          "inputs": 171,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 513
+        },
+        "upgraded": {
+          "seconds": 3.309,
+          "status": "won",
+          "guesses": 5,
+          "inputs": 192,
+          "certain_errors": 0,
+          "waves": 38,
+          "skipped": 14,
+          "full_validations": 168
+        }
+      },
+      {
+        "seed": 6600203,
+        "baseline": {
+          "seconds": 9.543,
+          "status": "won",
+          "guesses": 1,
+          "inputs": 146,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 438
+        },
+        "upgraded": {
+          "seconds": 2.935,
+          "status": "won",
+          "guesses": 1,
+          "inputs": 164,
+          "certain_errors": 0,
+          "waves": 38,
+          "skipped": 10,
+          "full_validations": 165
+        }
+      },
+      {
+        "seed": 6600204,
+        "baseline": {
+          "seconds": 11.131,
+          "status": "lost",
+          "guesses": 2,
+          "inputs": 162,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 486
+        },
+        "upgraded": {
+          "seconds": 3.307,
+          "status": "lost",
+          "guesses": 2,
+          "inputs": 200,
+          "certain_errors": 0,
+          "waves": 39,
+          "skipped": 17,
+          "full_validations": 162
+        }
+      },
+      {
+        "seed": 6600205,
+        "baseline": {
+          "seconds": 11.106,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 170,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 510
+        },
+        "upgraded": {
+          "seconds": 3.271,
+          "status": "won",
+          "guesses": 0,
+          "inputs": 196,
+          "certain_errors": 0,
+          "waves": 40,
+          "skipped": 9,
+          "full_validations": 165
+        }
+      },
+      {
+        "seed": 6600206,
+        "baseline": {
+          "seconds": 0.249,
+          "status": "lost",
+          "guesses": 2,
+          "inputs": 4,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 12
+        },
+        "upgraded": {
+          "seconds": 0.174,
+          "status": "lost",
+          "guesses": 2,
+          "inputs": 4,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 12
+        }
+      },
+      {
+        "seed": 6600207,
+        "baseline": {
+          "seconds": 9.088,
+          "status": "lost",
+          "guesses": 1,
+          "inputs": 136,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 408
+        },
+        "upgraded": {
+          "seconds": 2.422,
+          "status": "lost",
+          "guesses": 1,
+          "inputs": 165,
+          "certain_errors": 0,
+          "waves": 21,
+          "skipped": 9,
+          "full_validations": 90
+        }
+      },
+      {
+        "seed": 6600208,
+        "baseline": {
+          "seconds": 10.146,
+          "status": "lost",
+          "guesses": 4,
+          "inputs": 153,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 459
+        },
+        "upgraded": {
+          "seconds": 3.356,
+          "status": "lost",
+          "guesses": 4,
+          "inputs": 182,
+          "certain_errors": 0,
+          "waves": 36,
+          "skipped": 16,
+          "full_validations": 162
+        }
+      },
+      {
+        "seed": 6600209,
+        "baseline": {
+          "seconds": 4.091,
+          "status": "lost",
+          "guesses": 8,
+          "inputs": 63,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 189
+        },
+        "upgraded": {
+          "seconds": 1.49,
+          "status": "lost",
+          "guesses": 8,
+          "inputs": 76,
+          "certain_errors": 0,
+          "waves": 9,
+          "skipped": 7,
+          "full_validations": 75
+        }
+      },
+      {
+        "seed": 6600210,
+        "baseline": {
+          "seconds": 10.933,
+          "status": "lost",
+          "guesses": 2,
+          "inputs": 162,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 486
+        },
+        "upgraded": {
+          "seconds": 3.153,
+          "status": "lost",
+          "guesses": 2,
+          "inputs": 176,
+          "certain_errors": 0,
+          "waves": 36,
+          "skipped": 20,
+          "full_validations": 159
+        }
+      },
+      {
+        "seed": 6600211,
+        "baseline": {
+          "seconds": 14.761,
+          "status": "lost",
+          "guesses": 1,
+          "inputs": 173,
+          "certain_errors": 0,
+          "waves": 0,
+          "skipped": 0,
+          "full_validations": 519
+        },
+        "upgraded": {
+          "seconds": 3.331,
+          "status": "lost",
+          "guesses": 1,
+          "inputs": 216,
+          "certain_errors": 0,
+          "waves": 36,
+          "skipped": 18,
+          "full_validations": 129
+        }
+      }
+    ]
+  }
+}

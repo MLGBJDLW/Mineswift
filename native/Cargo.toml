@@ -1,6 +1,6 @@
 [package]
 name = "mineswift-core"
-version = "0.1.1"
+version = "0.2.1"
 edition = "2021"
 
 [lib]
@@ -12,3 +12,7 @@ pyo3 = { version = "0.27", features = ["extension-module", "abi3-py310", "num-bi
 num-bigint = "0.4"
 num-traits = "0.2"
 num-integer = "0.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

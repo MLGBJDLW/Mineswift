@@ -70,7 +70,7 @@ def verify():
     return summary(combined)
 
 
-def verify_default_endgames():
+def verify_distilled_endgames():
     cases = json.loads((ROOT / "reports/verified_guesses_cases.json").read_bytes())["cases"]
     if len(cases) != 11 or len({case["seed"] for case in cases}) != 11:
         raise ValueError("expected 11 distinct endgame regression cases")
@@ -78,7 +78,7 @@ def verify_default_endgames():
         seed = case["seed"]
         cells = np.asarray(case["cells"], dtype=np.int8)
         board = Board(*cells.shape, cells, case["remaining_mines"])
-        policy = load_policy(seed)
+        policy = load_policy(seed,strategy="distilled")
         move = policy.act(board)
         expected = case["change"]
         cell = divmod(expected["new_cell"], board.cols)
@@ -93,15 +93,15 @@ def verify_default_endgames():
     return len(cases)
 
 
-def verify_default_guesses():
+def verify_distilled_guesses():
     archive = json.loads((ROOT / "reports/deep_dev_5810000.json").read_bytes())
     if sha256(DISTILLED_WEIGHTS.read_bytes()).hexdigest() != archive["model_sha256"]:
-        raise ValueError("default guess checkpoint differs from the evaluated model")
+        raise ValueError("archived distilled checkpoint differs from the evaluated model")
     rows = archive["boards"][:64]
     reviews = switches = 0
     for row in rows:
         seed = row["seed"]
-        policy = load_policy(seed)
+        policy = load_policy(seed,strategy="distilled")
         game = play_game(seed, policy, EXPERT, opening=archive["opening"])
         actual = game.outcome, game.moves, game.degraded, policy.reviews, policy.switches_conditional
         expected = tuple(row[k] for k in ("candidate", "candidate_moves", "candidate_degraded", "reviews", "switches"))
@@ -116,6 +116,6 @@ def verify_default_guesses():
 
 if __name__ == "__main__":
     print("Combined", json.dumps(verify()))
-    print(f"Default desktop policy matched {verify_default_endgames()} archived endgames.")
-    games, reviews, switches = verify_default_guesses()
-    print(f"Default policy matched {games} expert games, {reviews} conditional reviews and {switches} move changes.")
+    print(f"Distilled policy matched {verify_distilled_endgames()} archived endgames.")
+    games, reviews, switches = verify_distilled_guesses()
+    print(f"Distilled policy matched {games} expert games, {reviews} conditional reviews and {switches} move changes.")

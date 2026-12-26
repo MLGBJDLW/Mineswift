@@ -15,8 +15,10 @@ jobs:
       - run: python -m pip install -r requirements-web.txt -c requirements-eval.txt ./native
       - run: cargo test --locked --manifest-path native/Cargo.toml
       - run: python -m pytest -q
-      - name: Replay 11 endgames and 64 expert games with the default desktop policy
+      - name: Replay the original 11 endgames and 64 expert games with the archived distilled policy
         run: python -m experiments.verify_release
+      - name: Check the frozen pilot and replay 48 complete games with the default model
+        run: python -m experiments.verify_play --per-rule 16
       - run: python -m experiments.release_eval --games 4 --jobs 1 --out replay.json
       - name: Compare replay with the published boards
         shell: python
@@ -36,9 +38,10 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -m pip install -r requirements-web.txt -c requirements-eval.txt pyinstaller==6.22.3
-      - run: python packaging/build_windows.py --name deep-upgrade --zip
+      - run: python packaging/build_windows.py --name frontier-v05 --zip
+      - run: python packaging/verify_windows.py
       - uses: actions/upload-artifact@v4
         with:
           name: Mineswift-Windows-x64
-          path: release/deep-upgrade/Mineswift-Windows-x64.zip*
+          path: release/frontier-v05/Mineswift-Windows-x64.zip*
           if-no-files-found: error

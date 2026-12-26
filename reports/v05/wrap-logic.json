@@ -1,0 +1,182 @@
+{
+  "source": "logic",
+  "counts": {
+    "classic": {
+      "profile": [
+        "classic",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17500000,
+      "model": {
+        "flag": 17873,
+        "turns": 9006,
+        "open": 34184,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    },
+    "orthogonal": {
+      "profile": [
+        "orthogonal",
+        12,
+        16,
+        28
+      ],
+      "first_seed": 17510000,
+      "model": {
+        "flag": 13961,
+        "turns": 3622,
+        "open": 9024,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    },
+    "hexagonal": {
+      "profile": [
+        "hexagonal",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17520000,
+      "model": {
+        "flag": 18064,
+        "turns": 6672,
+        "open": 24688,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    },
+    "triangular": {
+      "profile": [
+        "triangular",
+        12,
+        16,
+        29
+      ],
+      "first_seed": 17530000,
+      "model": {
+        "flag": 13947,
+        "turns": 7847,
+        "open": 40478,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    },
+    "hexagonal-even-r": {
+      "profile": [
+        "hexagonal-even-r",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17540000,
+      "model": {
+        "flag": 18033,
+        "turns": 6764,
+        "open": 25320,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    },
+    "hexagonal-odd-q": {
+      "profile": [
+        "hexagonal-odd-q",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17550000,
+      "model": {
+        "flag": 18069,
+        "turns": 6482,
+        "open": 25173,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    },
+    "hexagonal-even-q": {
+      "profile": [
+        "hexagonal-even-q",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17560000,
+      "model": {
+        "flag": 18031,
+        "turns": 6437,
+        "open": 24828,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    },
+    "triangular-down": {
+      "profile": [
+        "triangular-down",
+        12,
+        16,
+        29
+      ],
+      "first_seed": 17570000,
+      "model": {
+        "open": 40001,
+        "turns": 7951,
+        "flag": 14041,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    },
+    "triangular-left": {
+      "profile": [
+        "triangular-left",
+        12,
+        16,
+        29
+      ],
+      "first_seed": 17580000,
+      "model": {
+        "flag": 13841,
+        "turns": 8950,
+        "open": 40699,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    },
+    "triangular-right": {
+      "profile": [
+        "triangular-right",
+        12,
+        16,
+        29
+      ],
+      "first_seed": 17590000,
+      "model": {
+        "flag": 13868,
+        "turns": 8826,
+        "open": 40491,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0
+      }
+    }
+  },
+  "ledger": "wrap-logic.csv.gz",
+  "sha256": "de067c8dcf8061d448de50a9f2dedb07e7fb884f42ec183a5077c1cd3f08b9b2",
+  "model": "54cda6b47649c17ae6b919054cabf832146d90a7790a046117f5b5d70ec54bbe",
+  "layouts": "95b80eac7b510028c01e0ab6d430abc717daea07fc43605927bea0d01c96fcd2",
+  "graph": "8071bceb5e556f08111a61aec1df8b1f735c85cd6f6b1e774b19d1aa8cfd3a55",
+  "generator": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles-20261129.8291b01.tar.gz",
+  "archive": "6692bd2f089c92a7fa912c5c6de32a595d20eafe422cc130f027c0349192b7e1"
+}

@@ -35,6 +35,7 @@ Thumbs.db
 # 训练缓存、原始逐步记录和截图留在本机，只提交可复现的合成标签归档
 /data/*
 !/data/counterfactual_training.zip
+!/data/stage3_training.zip
 
 # 仅发布运行程序和复现实验使用的权重
 /models/**
@@ -45,6 +46,13 @@ Thumbs.db
 !/models/guess_scorer.pt
 !/models/tile_vision.pt
 !/models/belief_counterfactual.pt
+!/models/belief_stage3.pt
+!/models/frontier.json
+!/models/frontier_shapes.json
+!/models/tile_expert.pt
+!/models/tile_polygon.pt
 !/models/belief_counterfactual.json
 !/models/tile_chroma.pt
+!/models/tile_question.pt
+!/models/tile_printed.pt
 /native/target/

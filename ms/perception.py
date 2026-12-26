@@ -20,8 +20,7 @@ Preconditions perception cannot check for you
   ``Perception.read`` calibrates on its first frame, and that is usually the fresh
   board - which is exactly right.
 
-Not supported yet: question-marked cells. They read as UNREADABLE rather than as
-covered, because guessing "covered" would let the solver open a flagged cell.
+Question-marked cells retain their public marker through perception and execution.
 """
 from __future__ import annotations
 
@@ -660,6 +659,15 @@ class GlyphReader:
         if frac < 0.012:
             return CellReading(0, min(1.0, 1.0 - frac / 0.012), "blank")
 
+        if crop.ndim == 3:
+            try:
+                from .tile_vision import chroma_symbol, observe, question_mark
+            except ImportError:
+                pass
+            else:
+                _, symbol = observe(crop)
+                if symbol is not None and question_mark(symbol, chroma_symbol(crop)):
+                    return CellReading(QUESTION, 1.0, "question")
         flag = self._flag_score(ink)
         if flag >= self.flag_thresh:
             return CellReading(FLAG, flag, "flag:pole+blob")

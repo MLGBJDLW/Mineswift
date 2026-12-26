@@ -28,7 +28,7 @@ EXPERT = Config(16, 30, 99)
 
 def neighbour_ids(rows: int, cols: int, offsets=NEIGHBOURS) -> np.ndarray:
     """Read-only neighbor table in the selected topology, padded with -1."""
-    return _neighbor_table(rows, cols, tuple(offsets))
+    return _neighbor_table(rows, cols, offsets if hasattr(offsets,"at") else tuple(offsets))
 
 
 @lru_cache(maxsize=64)
@@ -38,7 +38,7 @@ def _neighbor_table(rows, cols, offsets):
         for c in range(cols):
             i = r * cols + c
             k = 0
-            for dr, dc in offsets:
+            for dr, dc in offsets.at(r,c) if hasattr(offsets,"at") else offsets:
                 rr, cc = r + dr, c + dc
                 if 0 <= rr < rows and 0 <= cc < cols:
                     out[i, k] = rr * cols + cc

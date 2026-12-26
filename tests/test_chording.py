@@ -86,6 +86,21 @@ def test_plan_keeps_single_cells_as_plain_clicks():
     assert len(acts) == 1
 
 
+def test_live_wave_chords_require_all_targets_and_matching_physical_flags():
+    cells = np.array([[FLAG, 1, COVERED], [COVERED, COVERED, COVERED]])
+    board = _board(cells)
+    safe = [(0, 2), (1, 0), (1, 1), (1, 2)]
+    assert [a.kind for a in plan_actions(board, safe)] == ["chord"]
+    assert all(a.kind == "open" for a in plan_actions(board, safe[:-1]))
+    physical = _board(cells.copy())
+    physical.cells[0, 0] = COVERED
+    physical.cells[1, 0] = FLAG  # same physical flag count, wrong location
+    plan = plan_actions(board, safe, physical=physical)
+    assert all(a.kind == "open" for a in plan)
+    assert {a.cell for a in plan} == set(safe) - {(1, 0)}
+    assert all(a.kind == "open" for a in plan_actions(board, safe, chords=False))
+
+
 def test_plan_opens_each_target_exactly_once():
     cells = np.full((3, 3), COVERED, dtype=np.int8)
     cells[0, 0] = 1

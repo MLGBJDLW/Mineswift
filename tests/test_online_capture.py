@@ -90,6 +90,61 @@ def test_rounded_keycaps_can_bind_before_the_first_reveal():
     assert visible_rows(frame.board)[-1] == "########F#F#"
 
 
+def test_fractional_bevel_cannot_swallow_a_faint_central_mark():
+    from ms.tile_surfaces import TileSurfaces
+
+    def tile(r, c):
+        image = np.full((18, 18, 3), 90, np.uint8)
+        image[2, 2:-2] = 108
+        image[-3, 2:-2] = 40
+        image[2, 2] = 50 if r % 2 else 98
+        return image
+
+    learned = TileSurfaces.discover_texture(tile, (8, 8), fractional=True)
+    assert learned is not None and learned.all_closed
+    for loc in np.ndindex(2, 2):
+        image = tile(*loc)
+        parity = sum(loc) % 2
+        assert learned.observe(image, parity) == (True, None)
+        image[6:11, 9:11] -= 6
+        cover, mark = learned.observe(image, parity)
+        assert cover is True and mark is not None and not mark.any()
+
+    def repeated_mark(r, c):
+        image = tile(r, c)
+        image[6:11, 9:11] -= 6
+        return image
+
+    assert TileSurfaces.discover_texture(repeated_mark, (8, 8), fractional=True) is None
+
+
+def test_flag_stays_visible_when_painting_its_neighbour_changes_one_corner():
+    from ms.board import COVERED, FLAG
+    from ms.perception import Calibration
+
+    # Chrome rendering of live_replay --novel --seeds 7810503. Only the two
+    # parity exemplars and the icons around the second right-click are needed.
+    with np.load(Path(__file__).with_name("fixtures") / "rounded-repaint.npz") as tiles:
+        first = tiles["closed"]
+        second = np.roll(first, 29, axis=1)
+        closed = np.tile(np.vstack((first, second)), (4, 4, 1))
+        before = closed.copy()
+        before[0:29, 29:58] = tiles["before"]
+        after = before.copy()
+        after[0:29, 29:87] = tiles["after"]
+        assert np.count_nonzero(before[:29, 29:58] != after[:29, 29:58]) == 1
+    layout = GridLayout((0, 0, 232, 232), 8, 8)
+    reader = DesktopReader(closed, (8, 8), None, 10, calibration=Calibration(8, 8, 0, 0, 29, 29))
+    previous = None
+    for frame, flags in ((closed, 0), (before, 1), (after, 2)):
+        board = reader.decode(frame, layout, previous).board
+        expected = np.full((8, 8), COVERED, np.int8)
+        expected[0, 1:flags+1] = FLAG
+        np.testing.assert_array_equal(board.cells, expected)
+        assert board.mines_left == 10 - flags
+        previous = frame, board.cells
+
+
 def test_calibrated_grid_centres_must_be_inside_the_capture():
     from ms.board import Unreadable
     from ms.perception import Calibration
@@ -333,6 +388,91 @@ def test_physical_mouse_moves_only_to_requested_cells(monkeypatch):
         assert mouse.cursor() == target
     assert moves == targets
     assert buttons == ["left", "left", "right", "right", ("left", "right"), ("right", "left")]
+
+
+def test_desktop_wave_uses_verified_crops_and_yields_to_the_mouse(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from ms import desktop_grid
+    from ms.board import Board, COVERED, FLAG
+    from ms.chording import Action
+    from ms.web_chrome import StopRequested
+    from ms.web_vision import Frame
+
+    port = desktop_grid.DesktopGame.__new__(desktop_grid.DesktopGame)
+    port.layout = GridLayout((-80, 10, 0, 50), 2, 4)
+    port.region = port.layout.bounds()
+    cells = np.array([[1, FLAG, 1, COVERED], [1, 1, COVERED, COVERED]], dtype=np.int8)
+    before = Frame(port.layout, "playing", Board(2, 4, cells, 0))
+    port.last_pixels = np.repeat(np.repeat((cells+4).astype(np.uint8), 20, axis=0), 20, axis=1)
+    port._verified = port.last_pixels, cells
+    live = port.last_pixels.copy()
+    port.read = Mock(return_value=before)
+    def grab(box):
+        x, y, r, b = box
+        assert box != port.region
+        return live[y-10:b-10, x+80:r+80]
+    port.screen_capture = SimpleNamespace(grab=grab)
+    port.guard = Mock()
+    pointer = [(5, 5)]
+    port.mouse = SimpleNamespace(cursor=lambda: pointer[0], user32=None)
+    port.hwnd = 5
+    monkeypatch.setattr(desktop_grid, "check_clear_region", lambda *args: None)
+    pressed = []
+    def press(point, button, check):
+        pointer[0] = point
+        if not check():
+            return False
+        pressed.append(button)
+        live[:20, 60:] = 4  # opened as part of the same wave
+        return True
+    port.press = press
+    with port.open_wave(before, (0,0), [(0,3), (1,2), (1,3)]) as dispatch:
+        assert dispatch(Action("open", (1,2), ((1,2),)))
+        assert not dispatch(Action("open", (0,3), ((0,3),)))
+        live[:] = port.last_pixels
+        live[:20, 20:40] = 3  # a prerequisite flag disappeared
+        assert not dispatch(Action("chord", (0,2), ((0,3), (1,3))))
+        pointer[0] = (300, 200)
+        with pytest.raises(StopRequested):
+            dispatch(Action("open", (1,3), ((1,3),)))
+    assert pressed == ["left"] and port.read.call_count == 1
+
+
+def test_capture_reuses_mss_and_checks_an_overlay_between_cell_centres(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from ms import screen_capture
+    from ms.board import Stuck
+
+    backend = Mock()
+    backend.grab.return_value = np.zeros((2, 3, 4), dtype=np.uint8)
+    factory = Mock(return_value=backend)
+    monkeypatch.setitem(sys.modules, "mss", SimpleNamespace(MSS=factory))
+    monkeypatch.setitem(sys.modules, "mss.exception", SimpleNamespace(ScreenShotError=OSError))
+    session = screen_capture.RegionCapture()
+    for _ in range(2):
+        assert session.grab((0, 0, 3, 2)).shape == (2, 3, 3)
+    session.close()
+    session.close()
+    assert backend.grab.call_count == 2
+    factory.assert_called_once()
+    backend.close.assert_called_once()
+
+    user = Mock()
+    user.GetWindow.side_effect = lambda hwnd, _: {7:8, 8:0}[hwnd]
+    user.IsWindowVisible.return_value = True
+    user.IsIconic.return_value = False
+    def rect(hwnd, dest):
+        dest._obj.left, dest._obj.top, dest._obj.right, dest._obj.bottom = 20, 35, 21, 36
+        return True
+    user.GetWindowRect.side_effect = rect
+    with pytest.raises(Stuck, match="遮挡"):
+        screen_capture.check_clear_region(user, 7, (0, 0, 600, 320))
+    screen_capture.check_clear_region(user, 7, (21, 0, 600, 320))
+    monkeypatch.setattr(screen_capture, "_cloaked", lambda _: True)
+    screen_capture.check_clear_region(user, 7, (0, 0, 600, 320))
 
 
 def test_live_read_recaptures_every_time_and_classifies_only_changed_pixels(monkeypatch):

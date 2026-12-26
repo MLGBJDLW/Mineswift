@@ -3,7 +3,7 @@ import numpy as np
 import torch
 from .belief_rl import batch_inputs
 from .coupled_search import coupled_choice
-from .endgame import _worlds, sealed_component
+from .endgame import _worlds, sealed_component, sealed_components
 from .solver import BudgetExceeded, Inconsistent, Move, NEIGHBOURS
 from .verified_search import VerifiedActor
 from .world_partitions import WorldPartitions
@@ -12,7 +12,7 @@ from .world_partitions import WorldPartitions
 class PartitionActor(VerifiedActor):
     name = "belief_partitions"
 
-    def __init__(self, actor, seed, *, offsets=NEIGHBOURS, partition_worlds=2048):
+    def __init__(self, actor, seed, *, offsets=NEIGHBOURS, partition_worlds=2048, scan_pockets=False):
         super().__init__(actor, seed, offsets=offsets)
         self.expanded = self.rechecked = self.review_switches = 0
         self.reused = self.cached_choices = self.pockets = 0
@@ -21,6 +21,25 @@ class PartitionActor(VerifiedActor):
         if not 2 <= partition_worlds <= 50_000:
             raise ValueError("partition_worlds must be between 2 and 50000")
         self.partition_worlds=partition_worlds
+        self.scan_pockets = scan_pockets
+
+    def _unavoidable(self, board, incumbent):
+        first = int(np.ravel_multi_index(incumbent.cells[0],board.cells.shape))
+        for hidden,worlds in sealed_components(board,max_cells=40,max_worlds=512,max_nodes=24000,
+                                                offsets=self.solver.offsets):
+            pref = hidden.index(first) if first in hidden else 0
+            tree = WorldPartitions(board,hidden,worlds,150000,offsets=self.solver.offsets)
+            result = tree.compare(pref,range(len(hidden)))
+            if result is None:
+                continue
+            best,_,wins,complete = result
+            if complete and 0 < wins < len(worlds):
+                self.pockets += 1
+                chosen = hidden[best]
+                risk = float(self.current.planes[0].flat[chosen])
+                self.last_guess.update(pocket_worlds=len(worlds),pocket_wins=wins,mine_risk=risk)
+                return Move("guess",(divmod(chosen,board.cols),),risk,"unavoidable fixed-mine sealed pocket")
+        return None
 
     def _tree_for(self, board, cell, count):
         if self.tree is not None:
@@ -53,6 +72,10 @@ class PartitionActor(VerifiedActor):
         if count <= 2:
             return incumbent
         try:
+            if self.scan_pockets and (count > self.partition_worlds or board.covered().sum() > 52):
+                forced = self._unavoidable(board,incumbent)
+                if forced is not None:
+                    return forced
             position = self._tree_for(board, incumbent.cells[0], count)
             if position is None:
                 first = int(np.ravel_multi_index(incumbent.cells[0],board.cells.shape))
@@ -75,7 +98,7 @@ class PartitionActor(VerifiedActor):
             hidden = tree.hidden
             first = hidden.index(int(np.ravel_multi_index(incumbent.cells[0], board.cells.shape)))
             covered = board.covered().ravel()
-            plan = tree.memo.get(feasible)
+            plan = tree.plan(feasible)
             if plan is not None and covered[hidden[plan[0]]]:
                 self.cached_choices += 1
                 candidate, wins = plan

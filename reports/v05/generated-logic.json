@@ -1,0 +1,178 @@
+{
+  "source": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles-20261129.8291b01.tar.gz",
+  "archive": "6692bd2f089c92a7fa912c5c6de32a595d20eafe422cc130f027c0349192b7e1",
+  "generator_adapter": "0bc2a82a2e5548da565077a21b19bc971b1492f7a7bb6d2ff2a7540c15a79fc0",
+  "layout_digest": "8644e2b12122be4107b11b6dc22358f47301a82e74594ddbcb5a0eef1a67a082",
+  "counts": {
+    "beginner": {
+      "profile": [
+        "classic",
+        9,
+        9,
+        10
+      ],
+      "first": 17300000,
+      "count": 512,
+      "flag": 4793,
+      "turns": 4764,
+      "open": 9229,
+      "solved": 512
+    },
+    "intermediate": {
+      "profile": [
+        "classic",
+        16,
+        16,
+        40
+      ],
+      "first": 17310000,
+      "count": 512,
+      "flag": 20040,
+      "turns": 13396,
+      "open": 40314,
+      "solved": 512
+    },
+    "expert": {
+      "profile": [
+        "classic",
+        16,
+        30,
+        99
+      ],
+      "first": 17320000,
+      "count": 512,
+      "flag": 50158,
+      "turns": 33793,
+      "open": 103199,
+      "solved": 512
+    },
+    "dense": {
+      "profile": [
+        "classic",
+        24,
+        30,
+        200
+      ],
+      "first": 17330000,
+      "count": 512,
+      "flag": 101713,
+      "turns": 62061,
+      "open": 183833,
+      "solved": 512
+    },
+    "hexagonal": {
+      "profile": [
+        "hexagonal",
+        12,
+        16,
+        36
+      ],
+      "first": 17340000,
+      "count": 512,
+      "flag": 18104,
+      "turns": 11156,
+      "open": 27270,
+      "solved": 512
+    },
+    "triangular": {
+      "profile": [
+        "triangular",
+        12,
+        16,
+        29
+      ],
+      "first": 17350000,
+      "count": 512,
+      "flag": 14262,
+      "turns": 11532,
+      "open": 41769,
+      "solved": 512
+    },
+    "hexagonal-even-r": {
+      "profile": [
+        "hexagonal-even-r",
+        12,
+        16,
+        36
+      ],
+      "first": 17360000,
+      "count": 512,
+      "flag": 18130,
+      "turns": 10977,
+      "open": 27535,
+      "solved": 512
+    },
+    "hexagonal-odd-q": {
+      "profile": [
+        "hexagonal-odd-q",
+        12,
+        16,
+        36
+      ],
+      "first": 17370000,
+      "count": 512,
+      "flag": 18120,
+      "turns": 11268,
+      "open": 27704,
+      "solved": 512
+    },
+    "hexagonal-even-q": {
+      "profile": [
+        "hexagonal-even-q",
+        12,
+        16,
+        36
+      ],
+      "first": 17380000,
+      "count": 512,
+      "flag": 18092,
+      "turns": 11002,
+      "open": 27716,
+      "solved": 512
+    },
+    "triangular-down": {
+      "profile": [
+        "triangular-down",
+        12,
+        16,
+        29
+      ],
+      "first": 17390000,
+      "count": 512,
+      "flag": 14228,
+      "turns": 11499,
+      "open": 41709,
+      "solved": 512
+    },
+    "triangular-left": {
+      "profile": [
+        "triangular-left",
+        12,
+        16,
+        29
+      ],
+      "first": 17400000,
+      "count": 512,
+      "open": 41806,
+      "turns": 12285,
+      "flag": 14241,
+      "solved": 512
+    },
+    "triangular-right": {
+      "profile": [
+        "triangular-right",
+        12,
+        16,
+        29
+      ],
+      "first": 17410000,
+      "count": 512,
+      "open": 41811,
+      "turns": 12425,
+      "flag": 14255,
+      "solved": 512
+    }
+  },
+  "ledger": "generated-logic.csv.gz",
+  "sha256": "b6dfe4a6e1b4d7b820e0f786d941781f0f61293b7cb501e739c4a958e9e0c6a3"
+}

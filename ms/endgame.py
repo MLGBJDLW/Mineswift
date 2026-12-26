@@ -33,6 +33,25 @@ def _worlds(board: Board, hidden: tuple[int, ...], expected: int, max_nodes: int
     clues, _, _ = raw_constraints(board, strict=True, offsets=offsets)
     if not 0 <= board.mines_left <= len(hidden):
         raise Inconsistent("endgame mine budget is impossible")
+    if not clues:
+        from math import comb
+        n,k = len(hidden),board.mines_left
+        if comb(n,k) != expected:
+            raise Inconsistent("endgame enumeration did not match the counted layouts")
+        if max_nodes is not None and expected > max_nodes:
+            raise BudgetExceeded
+        if n<=64 and expected<=1_000_000 and hasattr(core,"fixed_worlds"):
+            return core.fixed_worlds(n,k,expected)
+        if k == 0:
+            return [0]
+        worlds = []
+        mask = (1 << k) - 1
+        while mask < 1 << n:
+            worlds.append(mask)
+            low = mask & -mask
+            following = mask + low
+            mask = following | (((mask ^ following) // low) >> 2)
+        return worlds
     worlds: list[int] = []
 
     def collect(mask: int) -> None:
@@ -48,25 +67,22 @@ def _worlds(board: Board, hidden: tuple[int, ...], expected: int, max_nodes: int
     return worlds
 
 
-def sealed_component(board: Board, cell: Cell, *, max_cells: int, max_worlds: int, max_nodes: int, offsets=NEIGHBOURS):
-    """Enumerate the incumbent's pocket only if future observations factor both ways."""
+def sealed_components(board: Board, *, max_cells: int, max_worlds: int, max_nodes: int,
+                      offsets=NEIGHBOURS, incumbent=None):
+    """Fixed-mine independent pockets; future observations must factor in both directions."""
     raw, frontier, _ = raw_constraints(board, strict=True, offsets=offsets)
-    first = cell[0] * board.cols + cell[1]
-    if first not in frontier:
-        return None
     covered = board.covered()
     for group in components(raw):
         cells = {c for clue in group for c in clue.cells}
-        if first not in cells:
+        if incumbent is not None and incumbent not in cells:
             continue
         if not 1 < len(cells) <= max_cells or len(cells) == int(covered.sum()):
-            return None
+            continue
         # Even when the current clues are disjoint, opening a neighboring
         # unknown could reveal information about both sides of the boundary.
-        for c in cells:
-            for r, col in _nbrs(board.rows, board.cols, *divmod(c, board.cols), offsets):
-                if covered[r, col] and r * board.cols + col not in cells:
-                    return None
+        if any(covered[r,col] and r*board.cols+col not in cells for c in cells
+               for r,col in _nbrs(board.rows,board.cols,*divmod(c,board.cols),offsets)):
+            continue
         worlds = []
 
         def collect(mask):
@@ -74,11 +90,16 @@ def sealed_component(board: Board, cell: Cell, *, max_cells: int, max_worlds: in
                 raise BudgetExceeded
             worlds.append(mask)
 
-        hidden, _, hist, _, _ = enumerate_group(group, max_nodes, on_solution=collect)
+        try:
+            hidden, _, hist, _, _ = enumerate_group(group, max_nodes, on_solution=collect)
+        except BudgetExceeded:
+            continue
         if len(hist) == 1 and len(worlds) > 1:
-            return tuple(hidden), worlds
-        return None
-    return None
+            yield tuple(hidden), worlds
+
+
+def sealed_component(board: Board, cell: Cell, **limits):
+    return next(sealed_components(board,incumbent=cell[0]*board.cols+cell[1],**limits),None)
 
 
 def _geometry(board,hidden,offsets):

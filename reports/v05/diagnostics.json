@@ -1,0 +1,700 @@
+{
+  "earlier_model": "mc5",
+  "paired_interventions": {
+    "signature": {
+      "model": "cc04dfacf91bc8d8b3316f3902c261a58f2210a55f79a61f9ac54c9178c15605",
+      "fast": false,
+      "dominance": true,
+      "binary": "a76c591012f48db139e2abe48d11c1ac570faad179de606b346bc77b6b3a8698"
+    },
+    "settings": 15,
+    "binary": "3b030b7443ff815eb8c4d65f12aa7a38e5a1e75b7adb7b3aaa172dbd72eabb49",
+    "script": "31983cc97f4984048062172ab7eff08652385ce65e82949bc897ab3632e9b364",
+    "cases": {
+      "modern": {
+        "n": 24576,
+        "missing": 2,
+        "full_checks": 24,
+        "changes": {
+          "changed": 290,
+          "pairs": 290,
+          "candidate_wins": 81,
+          "opponent_wins": 63,
+          "candidate_only": 58,
+          "opponent_only": 40,
+          "delta": 0.06206896551724138,
+          "ci95_paired_bootstrap": [
+            -0.0034482758620689655,
+            0.12758620689655173
+          ],
+          "p": 0.08541058911281083,
+          "log10_p": -1.068488282611071
+        }
+      },
+      "classic": {
+        "n": 24576,
+        "missing": 1,
+        "full_checks": 24,
+        "changes": {
+          "changed": 182,
+          "pairs": 182,
+          "candidate_wins": 44,
+          "opponent_wins": 50,
+          "candidate_only": 30,
+          "opponent_only": 36,
+          "delta": -0.03296703296703297,
+          "ci95_paired_bootstrap": [
+            -0.12087912087912088,
+            0.054945054945054944
+          ],
+          "p": 0.5385827752459478,
+          "log10_p": -0.26874754014704244
+        }
+      },
+      "random": {
+        "n": 24576,
+        "missing": 4,
+        "full_checks": 24,
+        "changes": {
+          "changed": 344,
+          "pairs": 344,
+          "candidate_wins": 101,
+          "opponent_wins": 104,
+          "candidate_only": 65,
+          "opponent_only": 68,
+          "delta": -0.00872093023255814,
+          "ci95_paired_bootstrap": [
+            -0.07267441860465117,
+            0.05813953488372093
+          ],
+          "p": 0.8624034912672387,
+          "log10_p": -0.06428949399983708
+        }
+      }
+    },
+    "by_type": {
+      "1": {
+        "changed": 491,
+        "pairs": 491,
+        "candidate_wins": 126,
+        "opponent_wins": 132,
+        "candidate_only": 83,
+        "opponent_only": 89,
+        "delta": -0.012219959266802444,
+        "ci95_paired_bootstrap": [
+          -0.06517311608961303,
+          0.04073319755600815
+        ],
+        "p": 0.703138689368587,
+        "log10_p": -0.15295900487078115
+      },
+      "2": {
+        "changed": 115,
+        "pairs": 115,
+        "candidate_wins": 27,
+        "opponent_wins": 40,
+        "candidate_only": 18,
+        "opponent_only": 31,
+        "delta": -0.11304347826086956,
+        "ci95_paired_bootstrap": [
+          -0.23478260869565218,
+          0.008695652173913044
+        ],
+        "p": 0.08543313315739584,
+        "log10_p": -1.0683736661172394
+      },
+      "3": {
+        "changed": 210,
+        "pairs": 210,
+        "candidate_wins": 73,
+        "opponent_wins": 45,
+        "candidate_only": 52,
+        "opponent_only": 24,
+        "delta": 0.13333333333333333,
+        "ci95_paired_bootstrap": [
+          0.05238095238095238,
+          0.21428571428571427
+        ],
+        "p": 0.0017618720029406183,
+        "log10_p": -2.7540256455469803
+      }
+    },
+    "total": {
+      "changed": 816,
+      "pairs": 816,
+      "candidate_wins": 226,
+      "opponent_wins": 217,
+      "candidate_only": 153,
+      "opponent_only": 144,
+      "delta": 0.011029411764705883,
+      "ci95_paired_bootstrap": [
+        -0.030637254901960783,
+        0.05269607843137255
+      ],
+      "p": 0.6425730486746859,
+      "log10_p": -0.1920774939375148
+    }
+  },
+  "independent_rollouts": {
+    "total": 816,
+    "incomplete": 6,
+    "1.0": {
+      "n": 487,
+      "expected_gain": 1.257260836021406,
+      "se": 0.2774539475408136,
+      "side_gain": -0.42251511362783695,
+      "side_se": 0.35216519113174494
+    },
+    "2.0": {
+      "n": 115,
+      "expected_gain": 1.6282101170147663,
+      "se": 0.2695667939522081,
+      "side_gain": -0.1847928548455011,
+      "side_se": 0.20167620353362636
+    },
+    "3.0": {
+      "n": 208,
+      "expected_gain": 10.39336103360998,
+      "se": 0.5042252106618037,
+      "side_gain": 0.8055965423504523,
+      "side_se": 0.3078068531510058
+    },
+    "all": {
+      "n": 810,
+      "expected_gain": 13.278831986646153,
+      "se": 0.8554745892554181,
+      "side_gain": 0.19828857387711427,
+      "side_se": 0.5130046452027812
+    }
+  },
+  "paired_plus_endings": {
+    "signature": {
+      "model": "cc04dfacf91bc8d8b3316f3902c261a58f2210a55f79a61f9ac54c9178c15605",
+      "fast": false,
+      "dominance": true,
+      "binary": "a76c591012f48db139e2abe48d11c1ac570faad179de606b346bc77b6b3a8698"
+    },
+    "settings": 335,
+    "binary": "f650929d747e73aaaedeb2c201671d009a93e95d2b5183f3e81e683b961c95f9",
+    "script": "31983cc97f4984048062172ab7eff08652385ce65e82949bc897ab3632e9b364",
+    "cases": {
+      "modern": {
+        "n": 24576,
+        "missing": 2,
+        "full_checks": 24,
+        "changes": {
+          "changed": 698,
+          "pairs": 698,
+          "candidate_wins": 300,
+          "opponent_wins": 261,
+          "candidate_only": 119,
+          "opponent_only": 80,
+          "delta": 0.055873925501432664,
+          "ci95_paired_bootstrap": [
+            0.015759312320916905,
+            0.09455587392550144
+          ],
+          "p": 0.0069152808232824815,
+          "log10_p": -2.1601901788915328
+        }
+      },
+      "classic": {
+        "n": 24576,
+        "missing": 1,
+        "full_checks": 24,
+        "changes": {
+          "changed": 500,
+          "pairs": 500,
+          "candidate_wins": 215,
+          "opponent_wins": 225,
+          "candidate_only": 64,
+          "opponent_only": 74,
+          "delta": -0.02,
+          "ci95_paired_bootstrap": [
+            -0.066,
+            0.026
+          ],
+          "p": 0.4437150035266429,
+          "log10_p": -0.35289588604867933
+        }
+      },
+      "random": {
+        "n": 24576,
+        "missing": 4,
+        "full_checks": 24,
+        "changes": {
+          "changed": 823,
+          "pairs": 823,
+          "candidate_wins": 370,
+          "opponent_wins": 360,
+          "candidate_only": 120,
+          "opponent_only": 110,
+          "delta": 0.012150668286755772,
+          "ci95_paired_bootstrap": [
+            -0.024301336573511544,
+            0.04860267314702309
+          ],
+          "p": 0.5529792167451311,
+          "log10_p": -0.25729119097834274
+        }
+      }
+    },
+    "by_type": {
+      "1": {
+        "changed": 479,
+        "pairs": 479,
+        "candidate_wins": 123,
+        "opponent_wins": 128,
+        "candidate_only": 82,
+        "opponent_only": 87,
+        "delta": -0.010438413361169102,
+        "ci95_paired_bootstrap": [
+          -0.06263048016701461,
+          0.04180584551148529
+        ],
+        "p": 0.7584219886211446,
+        "log10_p": -0.1200890841636696
+      },
+      "2": {
+        "changed": 114,
+        "pairs": 114,
+        "candidate_wins": 27,
+        "opponent_wins": 40,
+        "candidate_only": 18,
+        "opponent_only": 31,
+        "delta": -0.11403508771929824,
+        "ci95_paired_bootstrap": [
+          -0.22807017543859648,
+          0.008771929824561403
+        ],
+        "p": 0.08543313315739584,
+        "log10_p": -1.0683736661172394
+      },
+      "3": {
+        "changed": 210,
+        "pairs": 210,
+        "candidate_wins": 73,
+        "opponent_wins": 45,
+        "candidate_only": 52,
+        "opponent_only": 24,
+        "delta": 0.13333333333333333,
+        "ci95_paired_bootstrap": [
+          0.05238095238095238,
+          0.21428571428571427
+        ],
+        "p": 0.0017618720029406183,
+        "log10_p": -2.7540256455469803
+      },
+      "4": {
+        "changed": 1102,
+        "pairs": 1102,
+        "candidate_wins": 606,
+        "opponent_wins": 585,
+        "candidate_only": 131,
+        "opponent_only": 110,
+        "delta": 0.019056261343012703,
+        "ci95_paired_bootstrap": [
+          -0.008166969147005444,
+          0.04627949183303085
+        ],
+        "p": 0.19753522900039075,
+        "log10_p": -0.7043554398041542
+      },
+      "5": {
+        "changed": 116,
+        "pairs": 116,
+        "candidate_wins": 56,
+        "opponent_wins": 48,
+        "candidate_only": 20,
+        "opponent_only": 12,
+        "delta": 0.06896551724137931,
+        "ci95_paired_bootstrap": [
+          -0.02586206896551724,
+          0.16379310344827586
+        ],
+        "p": 0.21532714972272374,
+        "log10_p": -0.6669012083028718
+      }
+    },
+    "total": {
+      "changed": 2021,
+      "pairs": 2021,
+      "candidate_wins": 885,
+      "opponent_wins": 846,
+      "candidate_only": 303,
+      "opponent_only": 264,
+      "delta": 0.01929737753587333,
+      "ci95_paired_bootstrap": [
+        -0.0039584364176150424,
+        0.042058386937159825
+      ],
+      "p": 0.11044126773173032,
+      "log10_p": -0.9568686168305373
+    }
+  },
+  "matching": {
+    "decisions": 489,
+    "scored": 476,
+    "rules": {
+      "plain0.0": {
+        "n": 315,
+        "gain": 5.520356460549618,
+        "se": 0.5770895297158398
+      },
+      "plain0.003": {
+        "n": 281,
+        "gain": 5.556014850900615,
+        "se": 0.5609181238087653
+      },
+      "plain0.006": {
+        "n": 266,
+        "gain": 5.530978261656205,
+        "se": 0.5550873834491662
+      },
+      "plain0.01": {
+        "n": 224,
+        "gain": 5.603088467915746,
+        "se": 0.524362171338247
+      },
+      "plain0.015": {
+        "n": 198,
+        "gain": 5.550525983250685,
+        "se": 0.5053264624919848
+      },
+      "plain0.02": {
+        "n": 173,
+        "gain": 5.398854789462145,
+        "se": 0.48334352216238663
+      },
+      "conditioned0.0": {
+        "n": 307,
+        "gain": 5.631613486592496,
+        "se": 0.5777727748342423
+      },
+      "conditioned0.003": {
+        "n": 287,
+        "gain": 5.605309591282521,
+        "se": 0.5706739850068598
+      },
+      "conditioned0.006": {
+        "n": 267,
+        "gain": 5.627055924924695,
+        "se": 0.5589871113253281
+      },
+      "conditioned0.01": {
+        "n": 218,
+        "gain": 5.495292546860746,
+        "se": 0.533010727226046
+      },
+      "conditioned0.015": {
+        "n": 192,
+        "gain": 5.474982822100726,
+        "se": 0.5133416458910186
+      },
+      "conditioned0.02": {
+        "n": 159,
+        "gain": 5.407568716117443,
+        "se": 0.47922703960093777
+      },
+      "both0.0": {
+        "n": 302,
+        "gain": 5.7709875233135,
+        "se": 0.5711265843986987
+      },
+      "both0.003": {
+        "n": 275,
+        "gain": 5.71279570653264,
+        "se": 0.5608894998060033
+      },
+      "both0.006": {
+        "n": 243,
+        "gain": 5.552109214970818,
+        "se": 0.5466870706794541
+      },
+      "both0.01": {
+        "n": 208,
+        "gain": 5.56584653750964,
+        "se": 0.5222916872504969
+      },
+      "both0.015": {
+        "n": 176,
+        "gain": 5.458043683245176,
+        "se": 0.4980743463291875
+      },
+      "both0.02": {
+        "n": 147,
+        "gain": 5.37768721350415,
+        "se": 0.46336737521365284
+      },
+      "conditional2560.0": {
+        "n": 311,
+        "gain": 5.692846604806967,
+        "se": 0.5748227275751615
+      },
+      "conditional2560.003": {
+        "n": 276,
+        "gain": 5.594263060559536,
+        "se": 0.5641438290554716
+      },
+      "conditional2560.006": {
+        "n": 247,
+        "gain": 5.437125695398114,
+        "se": 0.5540241571567838
+      },
+      "conditional2560.01": {
+        "n": 209,
+        "gain": 5.476412309019852,
+        "se": 0.5259514253506015
+      },
+      "conditional2560.015": {
+        "n": 170,
+        "gain": 5.443425968196303,
+        "se": 0.4921079191730733
+      },
+      "conditional2560.02": {
+        "n": 138,
+        "gain": 5.454560931023369,
+        "se": 0.4413597994439731
+      }
+    }
+  },
+  "per_world_limit": {
+    "512": {
+      "n": 90,
+      "proved": 90,
+      "both": 0,
+      "prior": 0,
+      "improved": 27,
+      "gain": 0.37998048043174965,
+      "total_seconds": 1.3962869999886607,
+      "p95": 0.0535014800004319
+    },
+    "2048": {
+      "n": 90,
+      "proved": 87,
+      "both": 0,
+      "prior": 0,
+      "improved": 23,
+      "gain": 0.3931993345246835,
+      "total_seconds": 5.439828100008526,
+      "p95": 0.2705190450001282
+    },
+    "4096": {
+      "n": 90,
+      "proved": 76,
+      "both": 0,
+      "prior": 0,
+      "improved": 17,
+      "gain": 0.2825831667861233,
+      "total_seconds": 12.143779199988785,
+      "p95": 0.34170890000050347
+    },
+    "8192": {
+      "n": 90,
+      "proved": 35,
+      "both": 0,
+      "prior": 0,
+      "improved": 15,
+      "gain": 0.29325418695668426,
+      "total_seconds": 16.83428349999849,
+      "p95": 0.3468210499995621
+    },
+    "16384": {
+      "n": 90,
+      "proved": 23,
+      "both": 0,
+      "prior": 0,
+      "improved": 2,
+      "gain": 0.004016676438017067,
+      "total_seconds": 17.688737100001163,
+      "p95": 0.31199103499975533
+    },
+    "32768": {
+      "n": 90,
+      "proved": 9,
+      "both": 0,
+      "prior": 0,
+      "improved": 0,
+      "gain": 0.0,
+      "total_seconds": 20.882624200001374,
+      "p95": 0.3361776050005574
+    },
+    "65536": {
+      "n": 90,
+      "proved": 6,
+      "both": 0,
+      "prior": 0,
+      "improved": 1,
+      "gain": 0.00652772787160139,
+      "total_seconds": 18.819351399997686,
+      "p95": 0.31423554000057263
+    },
+    "131072": {
+      "n": 90,
+      "proved": 2,
+      "both": 0,
+      "prior": 0,
+      "improved": 0,
+      "gain": 0.0,
+      "total_seconds": 19.793844199990417,
+      "p95": 0.3038737450001463
+    },
+    "250000": {
+      "n": 90,
+      "proved": 0,
+      "both": 0,
+      "prior": 0,
+      "improved": 0,
+      "gain": 0.0,
+      "total_seconds": 16.681888899993282,
+      "p95": 0.277400210000178
+    }
+  },
+  "final_model_modern": {
+    "signature": {
+      "model": "ade2e94c15e933d76435ed876c42accfdf570bc9b647947a16a1526016a52563",
+      "fast": false,
+      "dominance": true,
+      "binary": "c5379f2e94eba1b766d30199fed723a87431ee4b4adba7aff0452462672ab027"
+    },
+    "settings": 5631,
+    "binary": "b6658733d07b32ec07890bec412358f51f0820e1bc23f89a66563bd75996418e",
+    "script": "31983cc97f4984048062172ab7eff08652385ce65e82949bc897ab3632e9b364",
+    "cases": {
+      "modern": {
+        "n": 24576,
+        "missing": 2,
+        "full_checks": 823,
+        "changes": {
+          "changed": 799,
+          "pairs": 799,
+          "candidate_wins": 343,
+          "opponent_wins": 330,
+          "candidate_only": 116,
+          "opponent_only": 103,
+          "delta": 0.016270337922403004,
+          "ci95_paired_bootstrap": [
+            -0.02002503128911139,
+            0.052565707133917394
+          ],
+          "p": 0.4174936437433206,
+          "log10_p": -0.3793501321761042
+        }
+      }
+    },
+    "by_type": {
+      "1": {
+        "changed": 91,
+        "pairs": 91,
+        "candidate_wins": 24,
+        "opponent_wins": 24,
+        "candidate_only": 15,
+        "opponent_only": 15,
+        "delta": 0.0,
+        "ci95_paired_bootstrap": [
+          -0.12087912087912088,
+          0.12087912087912088
+        ],
+        "p": 1.0,
+        "log10_p": 0.0
+      },
+      "2": {
+        "changed": 44,
+        "pairs": 44,
+        "candidate_wins": 8,
+        "opponent_wins": 16,
+        "candidate_only": 5,
+        "opponent_only": 13,
+        "delta": -0.18181818181818182,
+        "ci95_paired_bootstrap": [
+          -0.36363636363636365,
+          0.0
+        ],
+        "p": 0.09625244140625007,
+        "log10_p": -1.0165882459668334
+      },
+      "3": {
+        "changed": 78,
+        "pairs": 78,
+        "candidate_wins": 22,
+        "opponent_wins": 9,
+        "candidate_only": 18,
+        "opponent_only": 5,
+        "delta": 0.16666666666666666,
+        "ci95_paired_bootstrap": [
+          0.05128205128205128,
+          0.28205128205128205
+        ],
+        "p": 0.010622024536132845,
+        "log10_p": -1.9737926997258821
+      },
+      "4": {
+        "changed": 333,
+        "pairs": 333,
+        "candidate_wins": 185,
+        "opponent_wins": 175,
+        "candidate_only": 49,
+        "opponent_only": 39,
+        "delta": 0.03003003003003003,
+        "ci95_paired_bootstrap": [
+          -0.024024024024024024,
+          0.08408408408408409
+        ],
+        "p": 0.3373990368531273,
+        "log10_p": -0.4718561614919117
+      },
+      "5": {
+        "changed": 48,
+        "pairs": 48,
+        "candidate_wins": 25,
+        "opponent_wins": 23,
+        "candidate_only": 8,
+        "opponent_only": 6,
+        "delta": 0.041666666666666664,
+        "ci95_paired_bootstrap": [
+          -0.10416666666666667,
+          0.1875
+        ],
+        "p": 0.7905273437500012,
+        "log10_p": -0.10208310355041873
+      },
+      "6": {
+        "changed": 205,
+        "pairs": 205,
+        "candidate_wins": 79,
+        "opponent_wins": 83,
+        "candidate_only": 21,
+        "opponent_only": 25,
+        "delta": -0.01951219512195122,
+        "ci95_paired_bootstrap": [
+          -0.08292682926829269,
+          0.04390243902439024
+        ],
+        "p": 0.6587380770236598,
+        "log10_p": -0.18128723231783042
+      }
+    },
+    "total": {
+      "changed": 799,
+      "pairs": 799,
+      "candidate_wins": 343,
+      "opponent_wins": 330,
+      "candidate_only": 116,
+      "opponent_only": 103,
+      "delta": 0.016270337922403004,
+      "ci95_paired_bootstrap": [
+        -0.02002503128911139,
+        0.052565707133917394
+      ],
+      "p": 0.4174936437433206,
+      "log10_p": -0.3793501321761042
+    }
+  },
+  "rust_vs_pytorch": {
+    "grouped_positions": 798,
+    "sets": 3192,
+    "actions": 11148,
+    "max_absolute_error": 1.2636189361536765e-07,
+    "max_permutation_error": 1.5467386704770547e-08
+  }
+}

@@ -18,8 +18,9 @@ from .desktop_grid import DesktopGame, DesktopReader, locate_lattices, online_fa
 from .play_web import DEFAULT_STRATEGY, run_rounds, visible_rows
 from .perception import Calibration
 from .solver import Inconsistent
+from .topology import POLYGONS
 from .web_chrome import ChromeGame, ReadbackError, StopRequested, settled
-from .web_vision import Sprites
+from .web_vision import Sprites, record_failed_grid
 
 PRESETS = {(9, 9): 10, (8, 8): 10, (16, 16): 40, (16, 30): 99}
 
@@ -66,7 +67,7 @@ def activate(hwnd):
 
 
 def game_window(page):
-    """Bind the opened tab to its Chrome process; game state comes from screen pixels."""
+    """Bind the opened tab to its Chrome window for native focus and stop checks."""
     page.bring_to_front()
     session = page.context.browser.new_browser_cdp_session()
     try:
@@ -133,6 +134,9 @@ class Session:
     def __init__(self, commands, events, controls):
         self.commands, self.events, self.controls = commands, events, controls
         self.port = self.image = self.page = None
+        self.canvas_sample = None
+        self.canvas_changes = []
+        self.canvas_capture = None
 
     def emit(self, event, **data):
         self.events.put((event, data))
@@ -166,36 +170,85 @@ class Session:
             source=getattr(self.port, "name", "canvas"),
         )
 
+    def close_port(self):
+        if hasattr(self.port, "close"):
+            self.port.close()
+        self.port = None
+
+    def guard_browser_input(self):
+        user = ctypes.windll.user32
+        if self.controls.stop.is_set() or user.GetAsyncKeyState(0x1B) & 0x8001:
+            raise StopRequested("已停止。")
+        if user.GetForegroundWindow() != self.hwnd or any(user.GetAsyncKeyState(k) & 0x8000 for k in (1, 2, 4)):
+            raise StopRequested("检测到切窗或鼠标按键，已交还控制。")
+
     def bind(self, stack, spec):
         self.spec = spec
-        self.port = self.image = self.page = None
+        self.close_port()
+        self.image = self.page = None
+        self.canvas_sample = None
+        self.canvas_changes.clear()
+        self.canvas_capture = None
         self.covered = self.box = self.detected_box = self.restart = None
         self.labels = {}
         self.shape = spec["shape"]
         self.hwnd = spec["hwnd"]
         if spec["url"]:
-            from .web_browser import player_tab
+            from .web_browser import NoBrowserBoard, discover, player_tab
 
             self.page = stack.enter_context(player_tab(spec["url"]))
+        stack.callback(self.close_port)
+        if self.page is not None:
+            total = spec["mines"] or PRESETS.get(self.shape)
+            rules = spec.get("rules", "classic")
+            indexed = spec.get("scroll_grid") or rules in POLYGONS
+            try:
+                options = {"indexed_rules": rules} if indexed else {}
+                if spec.get("wrapped") or rules != "classic":
+                    options.update(wrapped=spec.get("wrapped",False),region_rules=rules)
+                self.port = discover(lambda: [self.page], .8, total, **options)
+                self.port.rules=rules
+                self.port.wrapped=spec.get("wrapped",False)
+                frame = settled(self.port)
+            except (NoBrowserBoard, ReadbackError):
+                self.close_port()
+                if spec.get("scroll_grid"):
+                    raise Stuck("未能核对网页棋盘的行列和格心，请检查所选盘型。")
+            else:
+                if self.shape and tuple(self.shape) != frame.layout.geometry()[:2]:
+                    raise Stuck("网页棋盘尺寸与所选盘型不符。")
+                if total is not None and frame.board is not None and total != frame.board.mines_left + int(frame.board.flags().sum()):
+                    raise Stuck("网页雷数与所选盘型不符。")
+                self.preview(frame)
+                return
             self.hwnd = game_window(self.page)
-        if self.hwnd not in windows():
+        titles = windows()
+        if self.hwnd not in titles:
             raise Stuck("请从列表中选择已打开的游戏，或粘贴网址。")
-        if "扫雷游戏网页版 - Minesweeper" in windows().get(self.hwnd, ""):
+        polygon = spec.get("rules") in POLYGONS
+        if not polygon and self.page is None and "扫雷游戏网页版 - Minesweeper" in titles[self.hwnd]:
             try:
                 activate(self.hwnd)
                 port = ChromeGame(Sprites.load())
                 port.hwnd = self.hwnd
+                port.rules=spec.get("rules","classic")
+                port.wrapped=spec.get("wrapped",False)
                 port.root = port.ui.ElementFromHandle(self.hwnd)
                 port._bind_canvas()
                 self.port = port
                 self.preview(settled(port))
                 return
+            except StopRequested:
+                raise
             except (Stuck, Unreadable):
-                self.port = None
+                self.close_port()
         shapes = [self.shape] if self.shape else None
         self.window_rect, self.title, self.image = window_capture(self.hwnd)
         def candidates():
             pixels = np.asarray(self.image)
+            if polygon:
+                from .polygon_vision import locate_polygons
+                return locate_polygons(pixels,self.shape,spec["rules"])
             matches = locate_lattices(pixels, shapes)
             if not matches and shapes is None:
                 return locate_lattices(pixels, PRESETS)
@@ -230,10 +283,70 @@ class Session:
             return
         self.calibrate({})
 
+    def show_canvas_error(self):
+        sample = getattr(self.port,"failed_tile",None)
+        grid = getattr(self.port,"failed_grid",None)
+        if sample is None or grid is None:
+            return
+        self.canvas_sample = sample
+        self.canvas_capture = Image.fromarray(self.port.last_pixels).copy()
+        self.image = grid.copy()
+        self.box = (0,0,*grid.size)
+        self.emit("capture_image",image=self.image,box=self.box)
+
+    def calibrate_canvas(self,changes):
+        """Check corrections on the stopped frame only. Start re-reads the live game."""
+        from .web_vision import read_canvas, TileReadError
+        from .symbol_constraints import ReadingCheck
+        sample = self.canvas_sample
+        if "point" not in changes or not sample.contains(*changes["point"]):
+            r,c=sample.cell
+            raise Unreadable(f"请选择图块标签，再点原图第 {r+1} 行第 {c+1} 列的格心。")
+        label=changes["label"]
+        if label not in ("covered","flag",*map(str,range(9))):
+            raise Unreadable("经典画布只接受未开格、旗子和 0 至 8 的标注。")
+        value={"covered":-1,"flag":-2}.get(label)
+        bank=self.port.sprites.tiles
+        key=bank.annotate(sample.tile,int(label) if value is None else value)
+        self.canvas_changes.append(key)
+        try:
+            frame=read_canvas(self.port,self.canvas_capture,sample.layout,self.port.sprites,
+                              rules=self.spec["rules"])
+            if frame.board is None:
+                raise Unreadable("画布已进入终局，请重新识别")
+            from .wrapping import board_offsets
+            ReadingCheck(board_offsets(self.spec["rules"],*frame.board.cells.shape,
+                                       self.spec.get("wrapped",False))).verify(frame.board)
+        except TileReadError as exc:
+            if exc.observation.cell==sample.cell:
+                bank.annotations.pop(key,None)
+                self.canvas_changes.pop()
+            self.show_canvas_error()
+            raise
+        except Exception:
+            for k in self.canvas_changes:
+                bank.annotations.pop(k,None)
+            self.canvas_changes.clear()
+            try:
+                read_canvas(self.port,self.canvas_capture,sample.layout,self.port.sprites,
+                            rules=self.spec["rules"])
+            except TileReadError:
+                self.show_canvas_error()
+            except Unreadable:
+                pass
+            raise
+        self.canvas_changes.clear()
+        self.canvas_capture = None
+        self.canvas_sample = self.image = self.box = None
+        self.emit("capture_image",image=None,box=None)
+        self.preview(frame)
+
     def calibrate(self, changes):
+        if self.canvas_sample is not None:
+            return self.calibrate_canvas(changes)
         if self.image is None:
             raise Stuck("请先识别游戏窗口。")
-        self.port = None
+        self.close_port()
         if "box" in changes:
             self.box = changes["box"]
             self.covered = None
@@ -244,7 +357,13 @@ class Session:
         left, top, right, bottom = self.box
         pixels = np.asarray(self.image.crop(self.box))
         shape = self.shape or (None, None)
-        if self.box == self.detected_box and None not in shape:
+        polygon = self.spec["rules"] in POLYGONS
+        if polygon:
+            from .polygon_vision import PolygonLayout
+            if None in shape:
+                raise Unreadable("异形棋盘需要指定盘型")
+            cal=PolygonLayout((0,0,right-left,bottom-top),*shape,self.spec["rules"]).validate()
+        elif self.box == self.detected_box and None not in shape:
             # The window-wide fit already verified all row/column centres.
             # Cropping away the outside edges can hide the grid on a nearly fresh board.
             rows, cols = shape
@@ -259,7 +378,7 @@ class Session:
             )
         if "point" in changes:
             x, y = changes["point"]
-            cell = (
+            cell = cal.cell_at(x-left,y-top) if polygon else (
                 int(np.floor((y - top - cal.y0) / cal.pitch_y)),
                 int(np.floor((x - left - cal.x0) / cal.pitch_x)),
             )
@@ -275,21 +394,30 @@ class Session:
                         f"{cal.rows}x{cal.cols}/总雷数，再点识别游戏。")
         from .desktop_grid import _tile
 
-        reader = DesktopReader(
-            pixels,
-            self.shape,
-            self.covered,
-            total,
-            rules=self.spec["rules"],
-            classic_colors=self.spec["classic_colors"],
-            calibration=cal,
-            partial=self.spec.get("partial",False),
-            chroma=self.spec.get("chroma",False),
-        )
+        if polygon:
+            from .polygon_vision import PolygonReader
+            reader=PolygonReader(pixels,self.shape,self.covered,total,rules=self.spec["rules"],
+                                 partial=self.spec.get("partial",False),
+                                 wrapped=self.spec.get("wrapped",False))
+        else:
+            reader = DesktopReader(
+                pixels,
+                self.shape,
+                self.covered,
+                total,
+                rules=self.spec["rules"],
+                classic_colors=self.spec["classic_colors"],
+                calibration=cal,
+                partial=self.spec.get("partial",False),
+                chroma=self.spec.get("chroma",False),
+                wrapped=self.spec.get("wrapped",False),
+            )
         for label, cell in self.labels.items():
-            value = {"flag": -2, "hit": "lost", "mine": "lost"}.get(label)
+            value = {"flag": -2, "hit": "lost", "mine": "lost", "question": -3}.get(label)
             if value is None:
                 value = int(label)
+                if value>len(reader.offsets):
+                    raise Unreadable("标注数字超过当前规则的最大邻居数")
             reader.templates.setdefault(value, []).append(
                 _tile(reader.crop(pixels, *cell))
             )
@@ -331,8 +459,13 @@ class Session:
                             with ChromeGame.one_player():
                                 if self.page:
                                     self.page.bring_to_front()
+                                    if hasattr(self.port, "input_guard"):
+                                        self.hwnd = game_window(self.page)
                                 if self.hwnd:
                                     activate(self.hwnd)
+                                if hasattr(self.port, "input_guard"):
+                                    ctypes.windll.user32.GetAsyncKeyState(0x1B)
+                                    self.port.input_guard = self.guard_browser_input
                                 self.port.controls = self.controls
                                 self.controls.again.clear()
                                 path = (
@@ -364,9 +497,12 @@ class Session:
                                         "capture",
                                         source=getattr(self.port, "name", "canvas"),
                                         rules=self.spec["rules"],
+                                        wrapped=self.spec.get("wrapped",False),
                                     )
                                     try:
                                         frame = settled(self.port)
+                                        self.canvas_sample = self.canvas_capture = None
+                                        self.canvas_changes.clear()
                                         run_rounds(
                                             self.port,
                                             frame,
@@ -377,6 +513,7 @@ class Session:
                                             rules=self.spec["rules"],
                                             opening=self.spec.get("opening","zero"),
                                             strategy=self.spec.get("strategy", DEFAULT_STRATEGY),
+                                            extended_endgame=self.spec.get("extended_endgame",False),
                                             no_guess=self.spec.get("no_guess",False),
                                         )
                                     except Exception as exc:
@@ -391,14 +528,17 @@ class Session:
                                                 screenshot = Path(log.name).with_suffix(".png")
                                                 crop.save(screenshot)
                                                 emit("readback_failed", board_image=screenshot.name)
+                                        elif isinstance(exc, (ReadbackError, Unreadable)):
+                                            record_failed_grid(self.port, log.name, emit)
+                                            self.show_canvas_error()
                                         emit("control_returned" if isinstance(exc, StopRequested) else "stopped",
                                              reason=str(exc))
                                         raise
                     except StopRequested as exc:
                         self.emit("released", message=str(exc) or "鼠标已交还，可以继续自己玩。")
                     except Exception as exc:
-                        if cmd == "bind" or cmd == "calibrate":
-                            self.port = None
+                        if cmd == "bind" or (cmd == "calibrate" and self.canvas_sample is None):
+                            self.close_port()
                         message = (
                             "棋盘上的数字与周围的格子矛盾，请核对最新预览并重新识别。"
                             if isinstance(exc, Inconsistent)
@@ -406,6 +546,9 @@ class Session:
                         )
                         if cmd in ("bind", "calibrate"):
                             self.record_recognition("识别" if cmd == "bind" else "校准", message)
+                        if self.canvas_sample is not None:
+                            r,c=self.canvas_sample.cell
+                            message+=f" 可在原图选择标签，点第 {r+1} 行第 {c+1} 列复核。"
                         self.emit(
                             "error",
                             message=message,

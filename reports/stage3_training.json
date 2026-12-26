@@ -1,0 +1,54 @@
+{
+  "features": [
+    "mine",
+    "density",
+    "zero",
+    "progress_safe",
+    "digit_entropy_safe",
+    "row_edge",
+    "column_edge",
+    "orthogonal_hidden",
+    "diagonal_hidden",
+    "component_size",
+    "component_mine_variance"
+  ],
+  "positions": 30000,
+  "train": 23985,
+  "temperature_holdout": 2957,
+  "margin_holdout": 3058,
+  "draws": 64,
+  "loss": [
+    0.3250469900369644,
+    0.29707018423080445,
+    0.2954796157280604,
+    0.2945248783429464,
+    0.2933900013367335,
+    0.293158731341362
+  ],
+  "calibration": {
+    "temperature": 1.0,
+    "margins": [
+      0.010690177790820599,
+      0.008,
+      0.008
+    ],
+    "bands": [
+      {
+        "positions": 253,
+        "upper_bias": 0.010690177790820599
+      },
+      {
+        "positions": 414,
+        "upper_bias": 0.00576544925570488
+      },
+      {
+        "positions": 980,
+        "upper_bias": 0.0031543378718197346
+      }
+    ],
+    "nll": 0.2879413664340973,
+    "uncalibrated_nll": 0.2879413664340973
+  },
+  "safe_branches": 8521604,
+  "teacher_plan_sha256": "17acc6dd6796e67e2060f62e481fcf07e12e4a7b5e84cccc3193e9b00970099d"
+}

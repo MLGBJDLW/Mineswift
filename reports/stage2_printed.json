@@ -1,0 +1,22 @@
+{
+  "frames": 6595,
+  "enabled": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "accepted": 4862,
+  "repeated_f_calibration": {
+    "frames": 14960,
+    "threshold": 0.999,
+    "accepted": 1178,
+    "false_positives": 0
+  }
+}

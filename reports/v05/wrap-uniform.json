@@ -1,0 +1,344 @@
+{
+  "source": "uniform",
+  "counts": {
+    "classic": {
+      "profile": [
+        "classic",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17600000,
+      "model": {
+        "flag": 17663,
+        "turns": 9420,
+        "open": 34534,
+        "games": 512,
+        "won": 496,
+        "fallbacks": 0,
+        "guess": 124
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 496,
+        "opponent_wins": 495,
+        "candidate_only": 3,
+        "opponent_only": 2,
+        "delta": 0.001953125,
+        "ci95_paired_bootstrap": [
+          -0.005859375,
+          0.009765625
+        ],
+        "p": 1.0,
+        "log10_p": 0.0
+      }
+    },
+    "orthogonal": {
+      "profile": [
+        "orthogonal",
+        12,
+        16,
+        28
+      ],
+      "first_seed": 17610000,
+      "model": {
+        "flag": 13606,
+        "turns": 3709,
+        "open": 8946,
+        "games": 512,
+        "won": 493,
+        "fallbacks": 0,
+        "guess": 100
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 493,
+        "opponent_wins": 494,
+        "candidate_only": 2,
+        "opponent_only": 3,
+        "delta": -0.001953125,
+        "ci95_paired_bootstrap": [
+          -0.009765625,
+          0.005859375
+        ],
+        "p": 1.0,
+        "log10_p": 0.0
+      }
+    },
+    "hexagonal": {
+      "profile": [
+        "hexagonal",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17620000,
+      "model": {
+        "flag": 17576,
+        "turns": 6789,
+        "open": 24754,
+        "games": 512,
+        "won": 492,
+        "fallbacks": 0,
+        "guess": 114
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 492,
+        "opponent_wins": 495,
+        "candidate_only": 3,
+        "opponent_only": 6,
+        "delta": -0.005859375,
+        "ci95_paired_bootstrap": [
+          -0.017578125,
+          0.005859375
+        ],
+        "p": 0.5078124999999982,
+        "log10_p": -0.2942966130050143
+      }
+    },
+    "triangular": {
+      "profile": [
+        "triangular",
+        12,
+        16,
+        29
+      ],
+      "first_seed": 17630000,
+      "model": {
+        "flag": 13806,
+        "turns": 7872,
+        "open": 40156,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0,
+        "guess": 6
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 512,
+        "opponent_wins": 512,
+        "candidate_only": 0,
+        "opponent_only": 0,
+        "delta": 0.0,
+        "ci95_paired_bootstrap": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "log10_p": 0.0
+      }
+    },
+    "hexagonal-even-r": {
+      "profile": [
+        "hexagonal-even-r",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17640000,
+      "model": {
+        "flag": 17697,
+        "turns": 6805,
+        "open": 24678,
+        "games": 512,
+        "won": 499,
+        "fallbacks": 0,
+        "guess": 97
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 499,
+        "opponent_wins": 495,
+        "candidate_only": 7,
+        "opponent_only": 3,
+        "delta": 0.0078125,
+        "ci95_paired_bootstrap": [
+          -0.00390625,
+          0.01953125
+        ],
+        "p": 0.3437499999999993,
+        "log10_p": -0.4637572931616818
+      }
+    },
+    "hexagonal-odd-q": {
+      "profile": [
+        "hexagonal-odd-q",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17650000,
+      "model": {
+        "flag": 17764,
+        "turns": 6543,
+        "open": 24774,
+        "games": 512,
+        "won": 503,
+        "fallbacks": 0,
+        "guess": 106
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 503,
+        "opponent_wins": 502,
+        "candidate_only": 2,
+        "opponent_only": 1,
+        "delta": 0.001953125,
+        "ci95_paired_bootstrap": [
+          -0.00390625,
+          0.0078125
+        ],
+        "p": 1.0,
+        "log10_p": 0.0
+      }
+    },
+    "hexagonal-even-q": {
+      "profile": [
+        "hexagonal-even-q",
+        12,
+        16,
+        36
+      ],
+      "first_seed": 17660000,
+      "model": {
+        "flag": 17814,
+        "turns": 6552,
+        "open": 24497,
+        "games": 512,
+        "won": 506,
+        "fallbacks": 0,
+        "guess": 94
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 506,
+        "opponent_wins": 505,
+        "candidate_only": 3,
+        "opponent_only": 2,
+        "delta": 0.001953125,
+        "ci95_paired_bootstrap": [
+          -0.005859375,
+          0.009765625
+        ],
+        "p": 1.0,
+        "log10_p": 0.0
+      }
+    },
+    "triangular-down": {
+      "profile": [
+        "triangular-down",
+        12,
+        16,
+        29
+      ],
+      "first_seed": 17670000,
+      "model": {
+        "flag": 13913,
+        "turns": 7926,
+        "open": 39931,
+        "games": 512,
+        "won": 511,
+        "fallbacks": 0,
+        "guess": 5
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 511,
+        "opponent_wins": 512,
+        "candidate_only": 0,
+        "opponent_only": 1,
+        "delta": -0.001953125,
+        "ci95_paired_bootstrap": [
+          -0.005859375,
+          0.0
+        ],
+        "p": 1.0,
+        "log10_p": 0.0
+      }
+    },
+    "triangular-left": {
+      "profile": [
+        "triangular-left",
+        12,
+        16,
+        29
+      ],
+      "first_seed": 17680000,
+      "model": {
+        "open": 41091,
+        "turns": 8993,
+        "flag": 13855,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0,
+        "guess": 2
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 512,
+        "opponent_wins": 511,
+        "candidate_only": 1,
+        "opponent_only": 0,
+        "delta": 0.001953125,
+        "ci95_paired_bootstrap": [
+          0.0,
+          0.005859375
+        ],
+        "p": 1.0,
+        "log10_p": 0.0
+      }
+    },
+    "triangular-right": {
+      "profile": [
+        "triangular-right",
+        12,
+        16,
+        29
+      ],
+      "first_seed": 17690000,
+      "model": {
+        "flag": 13832,
+        "turns": 8942,
+        "open": 40378,
+        "games": 512,
+        "won": 512,
+        "fallbacks": 0,
+        "guess": 3
+      },
+      "vs_minimum_risk": {
+        "pairs": 512,
+        "candidate_wins": 512,
+        "opponent_wins": 512,
+        "candidate_only": 0,
+        "opponent_only": 0,
+        "delta": 0.0,
+        "ci95_paired_bootstrap": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "log10_p": 0.0
+      }
+    }
+  },
+  "ledger": "wrap-uniform.csv.gz",
+  "sha256": "035ceba983836d2e301c16c6353a75bd95147420748b4a9af855df7201f8b1c1",
+  "model": "54cda6b47649c17ae6b919054cabf832146d90a7790a046117f5b5d70ec54bbe",
+  "layouts": "863ce947849b01897dc50458f1977316e1a5f7cae1c15a0d1db7ac4fadee92bc",
+  "graph": "8071bceb5e556f08111a61aec1df8b1f735c85cd6f6b1e774b19d1aa8cfd3a55",
+  "total_vs_minimum_risk": {
+    "pairs": 5120,
+    "candidate_wins": 5036,
+    "opponent_wins": 5033,
+    "candidate_only": 21,
+    "opponent_only": 18,
+    "delta": 0.0005859375,
+    "ci95_paired_bootstrap": [
+      -0.0017578125,
+      0.0029296875
+    ],
+    "p": 0.7492586247608449,
+    "log10_p": -0.12536824916378686
+  }
+}

@@ -6,9 +6,13 @@ from threading import Thread
 import tkinter as tk
 
 
-ACTIONS = {"opening": "随机首开", "open": "求解器 · 安全格", "flag": "求解器 · 确定雷",
+ACTIONS = {"opening": "首步开格", "open": "求解器 · 安全格", "flag": "求解器 · 确定雷",
            "unflag": "撤去旧旗", "chord": "求解器 · 双键开格", "guess": "模型 · 必须猜测"}
 BG, FG, MUTED, TEAL, GOLD = "#172325", "#eef6f3", "#a6bbb5", "#83d9b5", "#ffc774"
+INK = {"F":"#ff9386","?":"#ffdd8e","·":MUTED,
+       "1":"#18509e","2":"#146347","3":"#ae2d2d","4":"#43378a","5":"#873b1c",
+       "6":"#00656e","7":"#171d24","8":"#505c62","9":"#823579",
+       "⑩":"#533689","⑪":"#254455","⑫":"#812345"}
 
 
 def risk_text(p):
@@ -25,7 +29,7 @@ def placement(bounds, work, minimum=(218, 195)):
     l, t, right, bottom = work
     for left, top, edge, base in ((r+12,t,right,bottom), (l,t,x-12,bottom),
                                   (l,b+12,right,bottom), (l,t,right,y-12)):
-        width, height = min(350, edge-left-20), min(418, base-top-52)
+        width, height = min(max(350,minimum[0]), edge-left-20), min(max(418,minimum[1]), base-top-52)
         if width >= minimum[0] and height >= minimum[1]:
             return width, height, max(left,min(right-width-20, x)), max(top,min(base-height-52, y))
     return None
@@ -46,12 +50,35 @@ def monitor_workarea(bounds):
     return info.work.left, info.work.top, info.work.right, info.work.bottom
 
 
-def draw_board(cv, rows, target, neighbors, memory, accent):
+def draw_board(cv, rows, target, neighbors, memory, accent, *, kind="classic"):
+    from .topology import POLYGONS
     cv.delete("all")
     if not rows:
         return
     row_count, cols = len(rows), len(rows[0])
     width, height = cv.winfo_width(), cv.winfo_height()
+    if kind in POLYGONS:
+        from .polygon_vision import PolygonLayout
+        spec = POLYGONS[kind]
+        n,m = spec.axes(row_count,cols)
+        w,h = spec.axes(m+.5,(n+1/3)*.8660254) if spec.hexagon else spec.axes(m+1,n*1.7320508)
+        pitch = min(36 if spec.hexagon else 24, width/w, height/h)
+        if pitch < 2:
+            return
+        ox,oy = (width-w*pitch)/2,(height-h*pitch)/2
+        grid=PolygonLayout((ox,oy,width-ox,height-oy),row_count,cols,kind)
+        for r,row in enumerate(rows):
+            for c,value in enumerate(row):
+                pos=(r+1,c+1)
+                face="#e2ede7" if value.isnumeric() else "#415653"
+                fill=accent if pos==target else "#a6d7bc" if pos in neighbors else face
+                pts=[v for p in grid.polygon((r,c)) for v in p]
+                cv.create_polygon(*pts,fill=fill,outline=GOLD if pos in memory else BG,width=1)
+                if value not in ("#","0") and pitch>=8:
+                    text={"F":"⚑","⑩":"10","⑪":"11","⑫":"12"}.get(value,value)
+                    cv.create_text(*grid.centroid((r,c)),text=text,fill=INK.get(value,FG),
+                                   font=("Segoe UI",-max(7,int(pitch*.53)),"bold"))
+        return
     pitch = min(24, width//cols, height//row_count)
     if pitch < 2:
         return
@@ -71,7 +98,7 @@ def draw_board(cv, rows, target, neighbors, memory, accent):
             if pos in memory and value == "#":
                 cv.create_oval(x+pitch*.28,y+pitch*.28,x+pitch*.72,y+pitch*.72,outline=GOLD,width=2)
             if value not in ("#", "0") and pitch >= 8:
-                ink = {"F":"#cf4336", "1":"#18509e", "2":"#146347", "3":"#9c3833"}.get(value, "#333d59")
+                ink = INK.get(value, "#333d59")
                 cv.create_text(x+pitch/2, y+pitch/2, text="⚑" if value=="F" else value,
                                fill=ink, font=("Segoe UI", -max(8,int(pitch*.70)), "bold"))
     if target:
@@ -182,9 +209,12 @@ class Monitor:
         self.reason.config(wraplength=w-24)
 
     def draw(self):
-        draw_board(self.canvas, self.rows, self.target, self.neighbors, self.memory, self.accent)
+        draw_board(self.canvas, self.rows, self.target, self.neighbors, self.memory, self.accent,
+                   kind=getattr(self,"rules","classic"))
 
     def show(self, event, data):
+        if event == "capture":
+            self.rules = data.get("rules","classic")
         if event == "layout":
             self.dock(tuple(data["bounds"]))
         if data.get("board") is not None:
@@ -211,7 +241,10 @@ class Monitor:
                 line += f"   展开 {len(self.neighbors)} 格"
             if action == "guess" and "mine_risk" in data:
                 self.last_guess = (self.target, risk_text(data["mine_risk"]))
-                self.guess_note.config(text=f"本格含雷 {self.last_guess[1]}    全盘最低 {risk_text(data['min_risk'])}")
+                note = f"本格含雷 {self.last_guess[1]}"
+                if data.get("min_risk") is not None:
+                    note += f"    全盘最低 {risk_text(data['min_risk'])}"
+                self.guess_note.config(text=note)
                 self.guess_note.pack(before=self.canvas, fill="x", padx=12)
             self.detail.config(text=line)
             self.reason.config(text=data["explanation"])
@@ -220,9 +253,11 @@ class Monitor:
             outcome = "踩雷" if data["status"] == "lost" else "安全"
             self.guess_note.config(text=f"最近猜测  ({r}, {c})   含雷 {risk}   ·   实际{outcome}")
         elif event in ("finished", "waiting"):
+            from .session_results import caption
             self.status.config(text="胜利" if data["status"] == "won" else "踩雷", fg=FG)
             self.detail.config(text="R 重开  ·  Esc 停止")
-            self.reason.config(text="棋盘保留最后一次决策" if self.rows else "")
+            result=caption(data.get("session",{}))
+            self.reason.config(text=result or ("棋盘保留最后一次决策" if self.rows else ""))
             if not data.get("board") and event == "waiting" and not self.rows:
                 self.canvas.delete("all")
         elif event == "stopped":

@@ -123,33 +123,6 @@ def test_preview_draws_every_cell_and_highlights_a_model_pick():
     assert cv.create_rectangle.call_count==5 and cv.create_line.call_count==2
 
 
-@pytest.fixture
-def chrome_page():
-    pw = pytest.importorskip("playwright.sync_api")
-    with pw.sync_playwright() as api:
-        try:
-            browser = api.chromium.launch(channel="chrome")
-        except pw.Error as exc:
-            if (
-                "not found" not in str(exc).lower()
-                and "doesn't exist" not in str(exc).lower()
-            ):
-                raise
-            pytest.skip("Chrome is not installed")
-        try:
-            page = browser.new_page()
-            page.route(
-                "http://grid.test/**",
-                lambda route: route.fulfill(
-                    content_type="text/html", body="<body></body>"
-                ),
-            )
-            page.goto("http://grid.test/")
-            yield page
-        finally:
-            browser.close()
-
-
 def test_semantic_grid_capture_in_iframe_and_stale_or_obscured_click(chrome_page):
     from ms.web_browser import discover
 
@@ -202,6 +175,83 @@ def test_discovery_rejects_duplicate_boards_and_unknown_state(chrome_page):
     page.locator('[role="grid"]').last.evaluate("e=>e.remove()")
     with pytest.raises(Unreadable):
         discover(lambda: [page], 0, 1).read()
+
+
+def test_url_bind_and_wave_skip_a_flood_and_an_overlay(chrome_page, monkeypatch):
+    from contextlib import ExitStack, nullcontext
+    from queue import Queue
+    from ms import app_session, web_browser
+    from ms.chording import Action
+    from ms.play_web import Controls
+    from ms.web_chrome import BoardChanged, StopRequested
+
+    page = chrome_page
+    page.set_content('<div role="grid" style="display:grid;grid-template-columns:repeat(4,30px)">'
+                     + ''.join(f'<button role="gridcell">{v}</button>' for v in [1]+["covered"]*7)
+                     + '</div>')
+    page.evaluate("""() => {
+        const cells = [...document.querySelectorAll('button')];
+        window.taps = [];
+        cells.forEach((e,i) => e.onclick = () => {
+            window.taps.push(i); e.textContent = '1';
+            if (i === 1) cells[2].textContent = '0';
+        });
+    }""")
+    monkeypatch.setattr(web_browser, "player_tab", lambda _: nullcontext(page))
+    monkeypatch.setattr(app_session, "game_window", lambda _: 17)
+    monkeypatch.setattr(app_session, "window_capture", lambda *_: pytest.fail("unnecessary pixel fallback"))
+    session = app_session.Session(Queue(), Queue(), Controls())
+    with ExitStack() as stack:
+        session.bind(stack, dict(url=page.url, hwnd=None, shape=(2,4), mines=1))
+        port = session.port
+        assert port.name == "dom" and session.events.get_nowait()[1]["source"] == "dom"
+        before = port.read()
+        def click(col):
+            return Action("open", (0,col), ((0,col),))
+        with port.open_wave(before, (0,0), ()) as send:
+            assert send(click(1))
+            assert not send(click(2))
+            page.locator("button").nth(3).evaluate("""e => {
+                const b=e.getBoundingClientRect(), cover=document.createElement('div');
+                cover.id='cover';
+                Object.assign(cover.style,{position:'fixed',left:b.x+'px',top:b.y+'px',
+                    width:b.width+'px',height:b.height+'px'});
+                document.body.append(cover);
+            }""")
+            assert not send(click(3))
+            page.locator("#cover").evaluate("e=>e.remove()")
+            page.keyboard.press("Escape")
+            with pytest.raises(StopRequested):
+                send(click(3))
+        assert page.evaluate("window.taps") == [1]
+        with pytest.raises(BoardChanged), port.open_wave(before, (0,0), ()):
+            pytest.fail("stale preflight")
+    with ExitStack() as stack, pytest.raises(Stuck, match="尺寸"):
+        session.bind(stack, dict(url=page.url, hwnd=None, shape=(4,2), mines=1))
+
+
+def test_url_fallback_is_limited_to_a_missing_or_unreadable_adapter(monkeypatch):
+    from contextlib import ExitStack, nullcontext
+    from queue import Queue
+    from unittest.mock import Mock
+    from ms import app_session, web_browser
+    from ms.play_web import Controls
+    from ms.web_chrome import ReadbackError, StopRequested
+
+    monkeypatch.setattr(web_browser, "player_tab", lambda _: nullcontext(object()))
+    monkeypatch.setattr(app_session, "game_window", lambda _: 7)
+    monkeypatch.setattr(app_session, "windows", lambda: {7: "Local game"})
+    capture = Mock(side_effect=RuntimeError("pixel fallback"))
+    monkeypatch.setattr(app_session, "window_capture", capture)
+    session = app_session.Session(Queue(), Queue(), Controls())
+    for error in (web_browser.NoBrowserBoard("missing"), ReadbackError("unknown"), Stuck("ambiguous"),
+                  StopRequested("stop")):
+        capture.reset_mock()
+        monkeypatch.setattr(web_browser, "discover", Mock(side_effect=error))
+        fallback = isinstance(error, (web_browser.NoBrowserBoard, ReadbackError))
+        with ExitStack() as stack, pytest.raises(RuntimeError if fallback else type(error)):
+            session.bind(stack, dict(url="http://grid.test", hwnd=None, shape=None, mines=None))
+        assert capture.call_count == int(fallback)
 
 
 def test_online_visible_tiles_counter_and_new_game_permalink(chrome_page):

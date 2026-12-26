@@ -1,0 +1,92 @@
+{
+  "generator": "902e5142a2f56f711572deefd4877b2756a26b78",
+  "generated_sha256": "66396829990468d2fc9ac23b66904ad98838e35aba02a86b8e8a1dbfcb437b4c",
+  "profiles": [
+    [
+      "beginner",
+      9,
+      9,
+      10,
+      2,
+      16500000,
+      512
+    ],
+    [
+      "intermediate",
+      16,
+      16,
+      40,
+      2,
+      16510000,
+      512
+    ],
+    [
+      "expert",
+      16,
+      30,
+      99,
+      3,
+      16520000,
+      512
+    ],
+    [
+      "wide",
+      24,
+      32,
+      132,
+      3,
+      16530000,
+      512
+    ],
+    [
+      "dense",
+      24,
+      30,
+      200,
+      3,
+      16540000,
+      512
+    ]
+  ],
+  "results": {
+    "beginner": {
+      "requests": 512,
+      "certified": 512,
+      "solved": 512,
+      "turns": 4595,
+      "opened": 8964,
+      "flags": 4847
+    },
+    "intermediate": {
+      "requests": 512,
+      "certified": 512,
+      "solved": 512,
+      "turns": 13722,
+      "opened": 41205,
+      "flags": 20101
+    },
+    "expert": {
+      "requests": 512,
+      "generator_limit": 153,
+      "certified": 359,
+      "solved": 359,
+      "turns": 24121,
+      "opened": 73704,
+      "flags": 35201
+    },
+    "wide": {
+      "requests": 512,
+      "certified": 512,
+      "solved": 512,
+      "turns": 32198,
+      "opened": 139594,
+      "flags": 67108
+    },
+    "dense": {
+      "requests": 512,
+      "generator_limit": 512
+    }
+  },
+  "ledger": "logic-only.csv.gz",
+  "sha256": "dd616cb1ac421efaef6ce08121566f36c5a9a8f7b49d1139619943938b97bf36"
+}

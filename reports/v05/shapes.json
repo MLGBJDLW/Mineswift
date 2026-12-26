@@ -1,0 +1,576 @@
+{
+  "engines": {
+    "final_shapes": {
+      "weights": "54cda6b47649c17ae6b919054cabf832146d90a7790a046117f5b5d70ec54bbe",
+      "fast": false,
+      "binary": "d19454cb0706ae67bd4590f9f54a46fa4ec5e9eab4551cbcdbff72245784c3f5",
+      "program": "ac9ad62d46f17ffbe5d66cc173e534915051f0557f15f47710247b701580dcda",
+      "positions": "6ca765561ddaf41f6ed689cd994de7325c457819316535ec8f0836d3c0111af7",
+      "numpy": "2.5.5"
+    },
+    "baseline": {
+      "weights": null,
+      "fast": false,
+      "binary": "14c3dfd43603d0d8a3d3c2118cc3727ba08f641a072cd89e3d4956dc32c8dd11",
+      "program": "ac9ad62d46f17ffbe5d66cc173e534915051f0557f15f47710247b701580dcda",
+      "positions": "6ca765561ddaf41f6ed689cd994de7325c457819316535ec8f0836d3c0111af7",
+      "numpy": "2.5.5"
+    },
+    "final_main": {
+      "weights": "8788f470594f45cf19470ccdcd21ff8f364f3949b3012ee9b96fb17baf36d55b",
+      "fast": false,
+      "binary": "d19454cb0706ae67bd4590f9f54a46fa4ec5e9eab4551cbcdbff72245784c3f5",
+      "program": "ac9ad62d46f17ffbe5d66cc173e534915051f0557f15f47710247b701580dcda",
+      "positions": "6ca765561ddaf41f6ed689cd994de7325c457819316535ec8f0836d3c0111af7",
+      "numpy": "2.5.5"
+    }
+  },
+  "boards": {
+    "beginner": {
+      "shape": [
+        "classic",
+        9,
+        9,
+        10
+      ],
+      "first": 12000000,
+      "last": 12008191,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 8192,
+        "candidate_wins": 7779,
+        "opponent_wins": 7744,
+        "candidate_only": 227,
+        "opponent_only": 192,
+        "delta": 0.0042724609375,
+        "ci95_paired_bootstrap": [
+          -0.0006103515625,
+          0.0091552734375
+        ],
+        "p": 0.09659495278881253,
+        "log10_p": -1.015045565439926,
+        "holm_p": 0.9659495278881253,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 128,
+      "fallbacks": 0
+    },
+    "intermediate": {
+      "shape": [
+        "classic",
+        16,
+        16,
+        40
+      ],
+      "first": 12050000,
+      "last": 12058191,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 8192,
+        "candidate_wins": 6962,
+        "opponent_wins": 6934,
+        "candidate_only": 519,
+        "opponent_only": 491,
+        "delta": 0.00341796875,
+        "ci95_paired_bootstrap": [
+          -0.004150390625,
+          0.010986328125
+        ],
+        "p": 0.39557084489401595,
+        "log10_p": -0.40277572508358506,
+        "holm_p": 1.0,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 128,
+      "fallbacks": 0
+    },
+    "orthogonal": {
+      "shape": [
+        "orthogonal",
+        12,
+        16,
+        28
+      ],
+      "first": 12100000,
+      "last": 12104095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 3462,
+        "opponent_wins": 3443,
+        "candidate_only": 210,
+        "opponent_only": 191,
+        "delta": 0.004638671875,
+        "ci95_paired_bootstrap": [
+          -0.0048828125,
+          0.01416015625
+        ],
+        "p": 0.368737575046498,
+        "log10_p": -0.43328260472132196,
+        "holm_p": 1.0,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "hexagonal": {
+      "shape": [
+        "hexagonal",
+        9,
+        14,
+        25
+      ],
+      "first": 12150000,
+      "last": 12154095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 2991,
+        "opponent_wins": 2907,
+        "candidate_only": 374,
+        "opponent_only": 290,
+        "delta": 0.0205078125,
+        "ci95_paired_bootstrap": [
+          0.008056640625,
+          0.03271484375
+        ],
+        "p": 0.001260449459080014,
+        "log10_p": -2.8994745637778703,
+        "holm_p": 0.017646292427120198,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "triangular": {
+      "shape": [
+        "triangular",
+        9,
+        14,
+        19
+      ],
+      "first": 12200000,
+      "last": 12204095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 3629,
+        "opponent_wins": 3582,
+        "candidate_only": 213,
+        "opponent_only": 166,
+        "delta": 0.011474609375,
+        "ci95_paired_bootstrap": [
+          0.002197265625,
+          0.020751953125
+        ],
+        "p": 0.018017707114695868,
+        "log10_p": -1.7443004769969757,
+        "holm_p": 0.19819477826165455,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "hexagonal-even-r": {
+      "shape": [
+        "hexagonal-even-r",
+        9,
+        14,
+        25
+      ],
+      "first": 12250000,
+      "last": 12254095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 2981,
+        "opponent_wins": 2963,
+        "candidate_only": 399,
+        "opponent_only": 381,
+        "delta": 0.00439453125,
+        "ci95_paired_bootstrap": [
+          -0.0087890625,
+          0.017578125
+        ],
+        "p": 0.5427520900075911,
+        "log10_p": -0.265398495506861,
+        "holm_p": 1.0,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "hexagonal-odd-q": {
+      "shape": [
+        "hexagonal-odd-q",
+        9,
+        14,
+        25
+      ],
+      "first": 12300000,
+      "last": 12304095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 3043,
+        "opponent_wins": 2979,
+        "candidate_only": 377,
+        "opponent_only": 313,
+        "delta": 0.015625,
+        "ci95_paired_bootstrap": [
+          0.003173828125,
+          0.028076171875
+        ],
+        "p": 0.01640630177255864,
+        "log10_p": -1.784989304430075,
+        "holm_p": 0.19687562127070368,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "hexagonal-even-q": {
+      "shape": [
+        "hexagonal-even-q",
+        9,
+        14,
+        25
+      ],
+      "first": 12350000,
+      "last": 12354095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 2967,
+        "opponent_wins": 2891,
+        "candidate_only": 427,
+        "opponent_only": 351,
+        "delta": 0.0185546875,
+        "ci95_paired_bootstrap": [
+          0.005126953125,
+          0.03173828125
+        ],
+        "p": 0.007130646679240115,
+        "log10_p": -2.146871082141117,
+        "holm_p": 0.0926984068301215,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "triangular-down": {
+      "shape": [
+        "triangular-down",
+        9,
+        14,
+        19
+      ],
+      "first": 12400000,
+      "last": 12404095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 3601,
+        "opponent_wins": 3605,
+        "candidate_only": 163,
+        "opponent_only": 167,
+        "delta": -0.0009765625,
+        "ci95_paired_bootstrap": [
+          -0.009765625,
+          0.007568359375
+        ],
+        "p": 0.8688622676476594,
+        "log10_p": -0.06104906260934163,
+        "holm_p": 1.0,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "triangular-left": {
+      "shape": [
+        "triangular-left",
+        9,
+        14,
+        19
+      ],
+      "first": 12450000,
+      "last": 12454095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 3409,
+        "opponent_wins": 3393,
+        "candidate_only": 237,
+        "opponent_only": 221,
+        "delta": 0.00390625,
+        "ci95_paired_bootstrap": [
+          -0.00634765625,
+          0.01416015625
+        ],
+        "p": 0.4834036916774738,
+        "log10_p": -0.31569003727749156,
+        "holm_p": 1.0,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "triangular-right": {
+      "shape": [
+        "triangular-right",
+        9,
+        14,
+        19
+      ],
+      "first": 12500000,
+      "last": 12504095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 3716,
+        "opponent_wins": 3655,
+        "candidate_only": 199,
+        "opponent_only": 138,
+        "delta": 0.014892578125,
+        "ci95_paired_bootstrap": [
+          0.006103515625,
+          0.023681640625
+        ],
+        "p": 0.0010516788878624725,
+        "log10_p": -2.9781168443245534,
+        "holm_p": 0.015775183317937088,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "small": {
+      "shape": [
+        "classic",
+        8,
+        8,
+        10
+      ],
+      "first": 12550000,
+      "last": 12554095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 3580,
+        "opponent_wins": 3582,
+        "candidate_only": 241,
+        "opponent_only": 243,
+        "delta": -0.00048828125,
+        "ci95_paired_bootstrap": [
+          -0.010986328125,
+          0.010009765625
+        ],
+        "p": 0.9637512483155488,
+        "log10_p": -0.016035046413149106,
+        "holm_p": 1.0,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "custom": {
+      "shape": [
+        "classic",
+        12,
+        20,
+        42
+      ],
+      "first": 12600000,
+      "last": 12604095,
+      "model": "final_shapes",
+      "paired": {
+        "pairs": 4096,
+        "candidate_wins": 3167,
+        "opponent_wins": 3148,
+        "candidate_only": 363,
+        "opponent_only": 344,
+        "delta": 0.004638671875,
+        "ci95_paired_bootstrap": [
+          -0.008056640625,
+          0.017333984375
+        ],
+        "p": 0.4984590723327637,
+        "log10_p": -0.3023704951050681,
+        "holm_p": 1.0,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 64,
+      "fallbacks": 0
+    },
+    "portrait": {
+      "shape": [
+        "classic",
+        30,
+        16,
+        99
+      ],
+      "first": 12650000,
+      "last": 12651023,
+      "model": "final_main",
+      "paired": {
+        "pairs": 1024,
+        "candidate_wins": 510,
+        "opponent_wins": 495,
+        "candidate_only": 136,
+        "opponent_only": 121,
+        "delta": 0.0146484375,
+        "ci95_paired_bootstrap": [
+          -0.015625,
+          0.044921875
+        ],
+        "p": 0.38253922148002795,
+        "log10_p": -0.4173240303166561,
+        "holm_p": 1.0,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 16,
+      "fallbacks": 0
+    },
+    "large": {
+      "shape": [
+        "classic",
+        24,
+        32,
+        132
+      ],
+      "first": 12700000,
+      "last": 12701023,
+      "model": "final_main",
+      "paired": {
+        "pairs": 1024,
+        "candidate_wins": 739,
+        "opponent_wins": 748,
+        "candidate_only": 101,
+        "opponent_only": 110,
+        "delta": -0.0087890625,
+        "ci95_paired_bootstrap": [
+          -0.0361328125,
+          0.0185546875
+        ],
+        "p": 0.5819149929678129,
+        "log10_p": -0.2351404531188326,
+        "holm_p": 1.0,
+        "positive_at_family_1pct": false
+      },
+      "limits": 0,
+      "audited": 16,
+      "fallbacks": 0
+    }
+  },
+  "families": {
+    "classic": {
+      "pairs": 24576,
+      "candidate_wins": 21488,
+      "opponent_wins": 21408,
+      "candidate_only": 1350,
+      "opponent_only": 1270,
+      "delta": 0.0032552083333333335,
+      "ci95_paired_bootstrap": [
+        -0.0008544921875,
+        0.00732421875
+      ],
+      "p": 0.12271906970200663,
+      "log10_p": -0.9110879456442502,
+      "holm_p": 0.24543813940401327,
+      "positive_at_family_1pct": false
+    },
+    "orthogonal": {
+      "pairs": 4096,
+      "candidate_wins": 3462,
+      "opponent_wins": 3443,
+      "candidate_only": 210,
+      "opponent_only": 191,
+      "delta": 0.004638671875,
+      "ci95_paired_bootstrap": [
+        -0.0048828125,
+        0.01416015625
+      ],
+      "p": 0.368737575046498,
+      "log10_p": -0.43328260472132196,
+      "holm_p": 0.368737575046498,
+      "positive_at_family_1pct": false
+    },
+    "hexagonal": {
+      "pairs": 16384,
+      "candidate_wins": 11982,
+      "opponent_wins": 11740,
+      "candidate_only": 1577,
+      "opponent_only": 1335,
+      "delta": 0.0147705078125,
+      "ci95_paired_bootstrap": [
+        0.00830078125,
+        0.02117919921875
+      ],
+      "p": 7.878677915311953e-06,
+      "log10_p": -5.103546653355202,
+      "holm_p": 3.151471166124781e-05,
+      "positive_at_family_1pct": true
+    },
+    "triangular": {
+      "pairs": 16384,
+      "candidate_wins": 14355,
+      "opponent_wins": 14235,
+      "candidate_only": 812,
+      "opponent_only": 692,
+      "delta": 0.00732421875,
+      "ci95_paired_bootstrap": [
+        0.002685546875,
+        0.011962890625
+      ],
+      "p": 0.002141217128235424,
+      "log10_p": -2.6693392912234195,
+      "holm_p": 0.006423651384706272,
+      "positive_at_family_1pct": true
+    },
+    "larger_classic": {
+      "pairs": 2048,
+      "candidate_wins": 1249,
+      "opponent_wins": 1243,
+      "candidate_only": 237,
+      "opponent_only": 231,
+      "delta": 0.0029296875,
+      "ci95_paired_bootstrap": [
+        -0.017578125,
+        0.0234375
+      ],
+      "p": 0.8172479917656895,
+      "log10_p": -0.08764613794386256
+    }
+  },
+  "specialist": {
+    "pairs": 61440,
+    "candidate_wins": 51287,
+    "opponent_wins": 50826,
+    "candidate_only": 3949,
+    "opponent_only": 3488,
+    "delta": 0.0075032552083333336,
+    "ci95_paired_bootstrap": [
+      0.004720052083333333,
+      0.010221354166666667
+    ],
+    "p": 9.516830706553331e-08,
+    "log10_p": -7.0215076562179775
+  },
+  "trace": "shapes.csv.gz",
+  "trace_sha256": "424e0371f37bcdd56ead5d9fbdc387b975f859a195a12392567dbbd189ead5b1"
+}

@@ -187,35 +187,132 @@ def slate(obs, scores, incumbent):
 class DistilledPolicy(PartitionActor):
     name = "belief_counterfactual"
 
-    def __init__(self, actor, net, seed, *, offsets=NEIGHBOURS, edge=.025):
-        super().__init__(actor, seed, offsets=offsets)
+    def __init__(
+        self,
+        actor,
+        net,
+        seed,
+        *,
+        offsets=NEIGHBOURS,
+        edge=0.025,
+        calibration=None,
+        scan_pockets=False,
+        partition_worlds=2048,
+        reference_net=None,
+    ):
+        super().__init__(
+            actor,
+            seed,
+            offsets=offsets,
+            scan_pockets=scan_pockets,
+            partition_worlds=partition_worlds,
+        )
         self.net, self.edge = net, edge
+        self.calibration = calibration
+        self.reference_net = reference_net
         self.reviews = self.switches_conditional = 0
 
     @torch.inference_mode()
     def act(self, board):
         complete = self.complete
         incumbent = super().act(board)
-        if (incumbent.kind != "guess" or self.complete > complete
-                or "optimal_wins" in self.last_guess or "pocket_wins" in self.last_guess
-                or "reviewed_wins" in self.last_guess):
+        if (
+            incumbent.kind != "guess"
+            or self.complete > complete
+            or "optimal_wins" in self.last_guess
+            or "pocket_wins" in self.last_guess
+            or "reviewed_wins" in self.last_guess
+        ):
             return incumbent
         legal = np.flatnonzero(board.covered())
         if len(legal) < 4 or self.solver.last_stats["solutions"] <= 2:
             return incumbent
-        belief = {divmod(int(c), board.cols): float(self.current.planes[0].flat[c]) for c in legal}
-        features = public_features(board, belief, self.solver.last_stats["solutions"], offsets=self.solver.offsets)
+        belief = {
+            divmod(int(c), board.cols): float(self.current.planes[0].flat[c])
+            for c in legal
+        }
+        features = public_features(
+            board,
+            belief,
+            self.solver.last_stats["solutions"],
+            offsets=self.solver.offsets,
+        )
         base = int(np.ravel_multi_index(incumbent.cells[0], board.cells.shape))
         scores = self.actor(*batch_inputs([self.current]))[0].numpy()
         choices = slate(features, scores, base)
-        win = self.net.log_win(*batch_inputs([features]))[0, choices].exp().numpy()
+        inputs = batch_inputs([features])
+        if self.reference_net is not None:
+            # The teacher's first CRN arm is the released conditional actor's
+            # actual move. Use that same incumbent for the calibrated difference.
+            reference = self.reference_net.log_win(*inputs)[0, choices].exp().numpy()
+            chosen = int(reference.argmax())
+            if chosen and reference[chosen] >= reference[0] + 0.025:
+                base = choices[chosen]
+                risk = float(features.planes[0].flat[base])
+                incumbent = Move(
+                    "guess",
+                    (divmod(base, board.cols),),
+                    risk,
+                    "reference conditional win estimate",
+                )
+                self.last_guess = dict(
+                    mine_risk=risk,
+                    estimated_win=float(reference[chosen]),
+                    rollout_worlds=0,
+                )
+                choices = slate(features, scores, base)
+        if self.calibration is None:
+            win = self.net.log_win(*inputs)[0, choices].exp().numpy()
+            margin = self.edge
+        else:
+            logits = self.net(*inputs)[0, choices] / self.calibration["temperature"]
+            win = (1 - features.planes[0].ravel()[choices]) * logits.sigmoid().numpy()
+            margin = self.calibration["margins"][
+                int(len(legal) >= 48) + int(len(legal) >= 160)
+            ]
         best = int(win.argmax())
         self.reviews += 1
-        if best == 0 or win[best] < win[0] + self.edge:
+        if best == 0 or win[best] < win[0] + margin:
             return incumbent
         chosen = choices[best]
         risk = float(features.planes[0].flat[chosen])
         self.switches_conditional += 1
-        self.last_guess = dict(mine_risk=risk, estimated_win=float(win[best]),
-                               incumbent_win=float(win[0]), rollout_worlds=0)
-        return Move("guess", (divmod(chosen, board.cols),), risk, "conditional terminal win estimate")
+        self.last_guess = dict(
+            mine_risk=risk,
+            estimated_win=float(win[best]),
+            incumbent_win=float(win[0]),
+            rollout_worlds=0,
+        )
+        return Move(
+            "guess",
+            (divmod(chosen, board.cols),),
+            risk,
+            "conditional terminal win estimate",
+        )
+
+
+def third_generation(
+    actor, residual, reference_net, checkpoint, seed, *, offsets=NEIGHBOURS
+):
+    if (
+        tuple(checkpoint["features"]) != FEATURES
+        or checkpoint.get("positions", 0) < 30000
+    ):
+        raise ValueError("incompatible third-generation checkpoint")
+    gate = checkpoint["calibration"]
+    if not (
+        gate["temperature"] > 0
+        and len(gate["margins"]) == 3
+        and all(v >= 0 for v in gate["margins"])
+    ):
+        raise ValueError("invalid held-out calibration")
+    return DistilledPolicy(
+        actor,
+        residual,
+        seed,
+        offsets=offsets,
+        calibration=gate,
+        scan_pockets=True,
+        partition_worlds=15000,
+        reference_net=reference_net,
+    )

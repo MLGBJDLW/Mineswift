@@ -55,7 +55,7 @@ class Inconsistent(Exception):
 
 
 def _nbrs(rows: int, cols: int, r: int, c: int, offsets=NEIGHBOURS):
-    for dr, dc in offsets:
+    for dr, dc in offsets.at(r,c) if hasattr(offsets,"at") else offsets:
         rr, cc = r + dr, c + dc
         if 0 <= rr < rows and 0 <= cc < cols:
             yield rr, cc
@@ -67,7 +67,7 @@ def _nbrs(rows: int, cols: int, r: int, c: int, offsets=NEIGHBOURS):
 def raw_constraints(board: Board, *, strict: bool = False, offsets=NEIGHBOURS):
     """One constraint per revealed number: (covered neighbours, number - flags)."""
     rows, cols = board.rows, board.cols
-    if core is not None:
+    if core is not None and not hasattr(offsets,"at"):
         try:
             clues,frontier,free=core.raw_clues(board.cells.tobytes(),rows,cols,offsets,strict)
         except ValueError as exc:
@@ -696,7 +696,8 @@ class Solver:
     # -- probability engine ------------------------------------------------ #
     def measure(self, board: Board, stats: dict | None = None, *,
                 mine_counts: dict[Cell, int] | None = None, exact_only: bool = False,
-                component_cache: ComponentCache | None = None):
+                component_cache: ComponentCache | None = None,
+                open_without_clues: tuple[Cell, ...] = ()):
         """Per-cell mine probability over the visible board; returns (probs, comps).
 
         When supplied, ``mine_counts`` receives integer numerators over ``stats['solutions']``.
@@ -716,6 +717,16 @@ class Solver:
             raise Inconsistent(f"mine counter is negative ({budget})")
         stats = {} if stats is None else stats
         raw, _, outside = raw_constraints(board, strict=True, offsets=self.offsets)
+        if open_without_clues:
+            # Vision has established an open surface, but its numeral is
+            # unresolved. Encode safety, without inventing a zero clue.
+            covered = board.covered()
+            for r, c in open_without_clues:
+                if not (0 <= r < board.rows and 0 <= c < cols and covered[r, c]):
+                    raise Inconsistent("unresolved clue must have a covered placeholder")
+                index = r * cols + c
+                raw.append(Constraint((index,), 0))
+                outside.discard(index)
 
         comps = []
         degraded = False

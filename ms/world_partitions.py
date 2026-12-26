@@ -1,5 +1,6 @@
 """Exact terminal scores on enumerated layouts, memoized by compatible layouts."""
 import os
+from math import comb
 import numpy as np
 
 from .board import COVERED, FLAG, QUESTION
@@ -24,29 +25,50 @@ class WorldPartitions:
         self.known = ~board.covered()
         self.whole_board = len(hidden) == int((~self.known).sum())
         self.total_mines = board.mines_left + int(board.flags().sum())
-        self.groups = []
-        self.safe = []
-        self.digit_groups = []
+        self.path_search = None
+        self._pending_native = None
         self.memo = {}
         self.work = work
         self.orbits = {}
-        if self.whole_board:
+        # Single-word trees are cheap and retain the complete continuation table.
+        if hasattr(core, "path_search") and len(worlds) > 64 and len(offsets)<=8 and 1<=len(hidden)<=26:
+            geometry = _geometry(board,hidden,offsets)
+            if all(m.bit_count()<=2 for m in geometry[0]):
+                self.path_search=core.path_search(geometry[0],worlds)
+                if self.path_search is not None:
+                    self._pending_native=(core.build_partitions, geometry, worlds, os.getenv("MINESWIFT_ZOBRIST")=="1")
+                    return
+        if self.whole_board and not hasattr(offsets, "at"):
             index = {c:i for i,c in enumerate(hidden)}
             layouts = set(worlds)
+            # A complete fixed-cardinality family is invariant under every cell permutation.
+            k = worlds[0].bit_count() if worlds else 0
+            uniform = (len(layouts)==comb(len(hidden),k)
+                       and all(0<=m<1<<len(hidden) and m.bit_count()==k for m in layouts))
+            seen_permutations = set()
             for axis in ((0,), (1,), (0,1)):
                 reflected = {(dr * (-1 if 0 in axis else 1), dc * (-1 if 1 in axis else 1)) for dr,dc in offsets}
                 if reflected != set(offsets) or not np.array_equal(np.flip(self.root,axis),self.root):
                     continue
                 perm = np.flip(np.arange(self.root.size).reshape(self.root.shape),axis).ravel()
                 order = [index[int(perm[c])] for c in hidden]
-                if all(sum(1<<order[i] for i in range(len(order)) if mask & (1<<i)) in layouts for mask in worlds):
+                key = tuple(order)
+                if key == tuple(range(len(hidden))) or key in seen_permutations:
+                    continue
+                seen_permutations.add(key)
+                if uniform or all(sum(1<<order[i] for i in range(len(order)) if mask & (1<<i)) in layouts for mask in worlds):
                     for i,j in enumerate(order):
                         self.orbits.setdefault(i,set()).add(j)
-        if core is not None and len(hidden)<=64:
+        if core is not None and len(hidden)<=64 and len(offsets)<=8:
+            if hasattr(core,"build_partitions"):
+                self.native,self.safe,self.groups,self.digit_groups=core.build_partitions(
+                    *_geometry(board,hidden,offsets),worlds,os.getenv("MINESWIFT_ZOBRIST")=="1")
+                return
             self.safe,self.groups,self.digit_groups=core.make_parts(*_geometry(board,hidden,offsets),worlds)
             self.native = _native_tree(self.safe, self.groups)
             return
         rows = _observations(board, hidden, worlds, offsets=offsets)
+        self.groups,self.safe,self.digit_groups=[],[],[]
         for cell in range(len(hidden)):
             parts = {}
             safe = 0
@@ -58,12 +80,20 @@ class WorldPartitions:
                     safe |= bit
             self.groups.append(tuple(parts.values()))
             self.safe.append(safe)
-            digits = [0] * 9
+            digits = [0] * (len(offsets) + 1)
             for (_, planes), group in parts.items():
                 digit = sum(((plane >> cell) & 1) << bit for bit, plane in enumerate(planes))
                 digits[digit] |= group
             self.digit_groups.append(digits)
         self.native = _native_tree(self.safe, self.groups)
+
+    def __getattr__(self,name):
+        if name in ("native","safe","groups","digit_groups") and self._pending_native is not None:
+            build, geometry, worlds, zobrist = self._pending_native
+            self.native,self.safe,self.groups,self.digit_groups=build(*geometry, worlds, zobrist)
+            self._pending_native=None
+            return self.__dict__[name]
+        raise AttributeError(name)
 
     def compatible(self, board):
         """Filter a whole-board tree by all newly visible digits and flags."""
@@ -76,7 +106,7 @@ class WorldPartitions:
             v = int(board.cells.flat[cell])
             if v == FLAG:
                 feasible &= ~self.safe[i]
-            elif 0 <= v <= 8:
+            elif 0 <= v < len(self.digit_groups[i]):
                 feasible &= self.digit_groups[i][v]
             elif v not in (COVERED, QUESTION):
                 return 0
@@ -107,8 +137,14 @@ class WorldPartitions:
     def value(self, feasible):
         if feasible.bit_count() <= 1:
             return feasible.bit_count()
-        plan = self.memo.get(feasible)
+        plan = self.plan(feasible)
         return self.best(feasible) if plan is None else plan[1]
+
+    def plan(self, feasible):
+        plan=self.memo.get(feasible)
+        if plan is None and self._pending_native is None and hasattr(self.native,"lookup"):
+            plan=self.native.lookup(feasible)
+        return plan
 
     def best(self, feasible):
         # Full initial flood observations are reusable: knowing the new and old
@@ -149,8 +185,17 @@ class WorldPartitions:
 
     def compare(self, incumbent, order, feasible=None):
         """Switch only on a completely evaluated, strictly better terminal score."""
+        if self.work <= 0:
+            return None
         if feasible is None:
             feasible = self.all
+        if self.path_search is not None and feasible==self.all:
+            result=self.path_search.compare(incumbent,list(order),self.work)
+            if result is None:
+                self.work=-1
+                return None
+            best,original,wins,complete,self.work=result
+            return best,original,wins,complete
         if feasible == self.all and self.orbits:
             seen = {incumbent, *self.orbits.get(incumbent,())}
             unique = []
@@ -162,7 +207,8 @@ class WorldPartitions:
             order = unique
         if self.native is not None:
             result = self.native.compare(incumbent,list(order),feasible,self.work)
-            self.memo.update(self.native.plans())
+            if not hasattr(self.native,"lookup"):
+                self.memo.update(self.native.plans())
             self.work = self.native.remaining()
             return result
         try:

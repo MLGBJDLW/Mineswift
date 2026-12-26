@@ -1,0 +1,171 @@
+{
+  "source": "54fc966afb30040224c94b9ca5dfdbac9570fcc743daa31b7a20b58f743a2430",
+  "weights": [
+    "505985d5d667df43bc9cd0a6de5475d9fe6108f600167ee30b1a3560a80adcca",
+    "22ba3cee481738adb14b5f78818b57e881ffaba6726653879607734c4c8d0bb0"
+  ],
+  "results": {
+    "zero": {
+      "games": 50000,
+      "arms": {
+        "near-corner-3": [
+          26776,
+          0,
+          0
+        ],
+        "near-corner-2-3": [
+          26570,
+          0,
+          0
+        ],
+        "near-corner": [
+          26446,
+          0,
+          0
+        ],
+        "near-corner-3-4": [
+          26413,
+          0,
+          0
+        ]
+      },
+      "versus_first": {
+        "near-corner-2-3": {
+          "pairs": 50000,
+          "baseline": "near-corner-3",
+          "challenger": "near-corner-2-3",
+          "near-corner-3_only": 6382,
+          "near-corner-2-3_only": 6176,
+          "win_rate_delta": -0.0041,
+          "win_rate_delta_ci95_paired_bootstrap": [
+            -0.0085,
+            0.0002
+          ],
+          "p_value": 0.067345
+        },
+        "near-corner": {
+          "pairs": 50000,
+          "baseline": "near-corner-3",
+          "challenger": "near-corner",
+          "near-corner-3_only": 6509,
+          "near-corner_only": 6179,
+          "win_rate_delta": -0.0066,
+          "win_rate_delta_ci95_paired_bootstrap": [
+            -0.011,
+            -0.0021
+          ],
+          "p_value": 0.00349
+        },
+        "near-corner-3-4": {
+          "pairs": 50000,
+          "baseline": "near-corner-3",
+          "challenger": "near-corner-3-4",
+          "near-corner-3_only": 1322,
+          "near-corner-3-4_only": 959,
+          "win_rate_delta": -0.0073,
+          "win_rate_delta_ci95_paired_bootstrap": [
+            -0.0091,
+            -0.0054
+          ],
+          "p_value": 0.0
+        }
+      }
+    },
+    "single_1": {
+      "games": 4011,
+      "arms": {
+        "diagonal": [
+          1057,
+          0,
+          0
+        ],
+        "jump": [
+          1224,
+          0,
+          0
+        ],
+        "opposite": [
+          1343,
+          0,
+          0
+        ]
+      },
+      "versus_first": {
+        "jump": {
+          "pairs": 4011,
+          "baseline": "diagonal",
+          "challenger": "jump",
+          "diagonal_only": 452,
+          "jump_only": 619,
+          "win_rate_delta": 0.0416,
+          "win_rate_delta_ci95_paired_bootstrap": [
+            0.0259,
+            0.0576
+          ],
+          "p_value": 0.0
+        },
+        "opposite": {
+          "pairs": 4011,
+          "baseline": "diagonal",
+          "challenger": "opposite",
+          "diagonal_only": 414,
+          "opposite_only": 700,
+          "win_rate_delta": 0.0713,
+          "win_rate_delta_ci95_paired_bootstrap": [
+            0.0553,
+            0.0875
+          ],
+          "p_value": 0.0
+        }
+      }
+    },
+    "single_2": {
+      "games": 923,
+      "arms": {
+        "diagonal": [
+          137,
+          0,
+          0
+        ],
+        "jump": [
+          288,
+          0,
+          0
+        ],
+        "opposite": [
+          317,
+          0,
+          0
+        ]
+      },
+      "versus_first": {
+        "jump": {
+          "pairs": 923,
+          "baseline": "diagonal",
+          "challenger": "jump",
+          "diagonal_only": 68,
+          "jump_only": 219,
+          "win_rate_delta": 0.1636,
+          "win_rate_delta_ci95_paired_bootstrap": [
+            0.1289,
+            0.1983
+          ],
+          "p_value": 0.0
+        },
+        "opposite": {
+          "pairs": 923,
+          "baseline": "diagonal",
+          "challenger": "opposite",
+          "diagonal_only": 53,
+          "opposite_only": 233,
+          "win_rate_delta": 0.195,
+          "win_rate_delta_ci95_paired_bootstrap": [
+            0.1614,
+            0.2275
+          ],
+          "p_value": 0.0
+        }
+      }
+    }
+  }
+}

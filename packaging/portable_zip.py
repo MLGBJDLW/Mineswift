@@ -30,15 +30,19 @@ def main():
     import argparse
     root = Path(__file__).resolve().parents[1]
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bundle",type=Path,default=root/"dist"/"deep-upgrade"/"Mineswift")
-    parser.add_argument("--destination",type=Path,default=root/"release"/"deep-upgrade")
+    parser.add_argument("--bundle",type=Path,default=root/"dist"/"frontier-v05"/"Mineswift")
+    parser.add_argument("--destination",type=Path,default=root/"release"/"frontier-v05")
     parser.add_argument("--native-manifest",type=Path,default=root/"native"/"Cargo.toml")
     options=parser.parse_args()
     bundle=options.bundle
     for required in ("Mineswift.exe", "_internal/models/belief_rl.pt", "_internal/models/tile_vision.pt",
-                     "_internal/models/belief_counterfactual.pt","_internal/models/tile_chroma.pt","_internal/ms/web_grid.js"):
+                     "_internal/models/belief_counterfactual.pt","_internal/models/tile_chroma.pt",
+                     "_internal/models/tile_question.pt","_internal/models/tile_printed.pt",
+                     "_internal/models/belief_stage3.pt","_internal/models/tile_expert.pt",
+                     "_internal/models/tile_polygon.pt","_internal/models/frontier.json",
+                     "_internal/models/frontier_shapes.json","_internal/ms/web_grid.js"):
         if not (bundle / required).is_file():
-            raise SystemExit(f"缺少 {required}，请先运行 python packaging/build_windows.py --name deep-upgrade --zip")
+            raise SystemExit(f"缺少 {required}，请先运行 python packaging/build_windows.py --name frontier-v05 --zip")
     destination=options.destination
     destination.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=destination) as temporary:
@@ -48,6 +52,8 @@ def main():
                 if path.is_file():
                     out.write(path, Path("Mineswift") / path.relative_to(bundle))
             out.write(root / "LICENSE", "Mineswift/LICENSE")
+            guide = (root/"packaging"/"quick_start.txt").read_text(encoding="utf8")
+            out.writestr("Mineswift/使用说明.txt",guide.replace("\n","\r\n").encode("utf-8-sig"))
             out.write(Path(sys.base_prefix) / "LICENSE.txt", "Mineswift/_internal/licences/python/LICENSE.txt")
             installer = distribution("pyinstaller")
             notice = next(f for f in installer.files if f.name == "COPYING.txt" and ".dist-info/" in str(f))

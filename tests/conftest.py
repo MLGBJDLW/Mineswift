@@ -46,3 +46,22 @@ def pytest_configure(config):
     # plugin we do not ship. Fail loudly at collection instead.
     root = pathlib.Path(__file__).resolve().parent.parent
     assert (root / "ms" / "executor.py").exists()
+
+
+@pytest.fixture
+def chrome_page():
+    pw = pytest.importorskip("playwright.sync_api")
+    with pw.sync_playwright() as api:
+        try:
+            browser = api.chromium.launch(channel="chrome")
+        except pw.Error as exc:
+            if "not found" not in str(exc).lower() and "doesn't exist" not in str(exc).lower():
+                raise
+            pytest.skip("Chrome is not installed")
+        try:
+            page = browser.new_page()
+            page.route("http://grid.test/**", lambda route: route.fulfill(content_type="text/html", body="<body></body>"))
+            page.goto("http://grid.test/")
+            yield page
+        finally:
+            browser.close()
